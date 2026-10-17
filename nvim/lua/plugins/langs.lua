@@ -29,6 +29,7 @@ return {
       "basedpyright", -- pyright doesn't include inlay hint support
       "jsonls",
       "yamlls",
+      "shuck", -- shell files!
     }
     if not is_linux_arm then table.insert(servers, "clangd") end -- doesn't install on arm linux?
     -- installed by `mason-tool-installer`
