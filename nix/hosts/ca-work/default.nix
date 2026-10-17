@@ -36,6 +36,7 @@
     claude-code
   ]) ++ [
     inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
+    pkgs.leaf-markdown-viewer
   ];
 
   # programs.nix-ld.enable = true;

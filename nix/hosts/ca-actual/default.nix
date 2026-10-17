@@ -46,6 +46,7 @@
   environment.systemPackages = with pkgs; [
     tailscale
     actual-server
+    leaf-markdown-viewer
   ];
 
   services.actual = {

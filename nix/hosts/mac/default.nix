@@ -265,6 +265,7 @@
       iina
       iterm2
       keka
+      leaf-markdown-viewer
       melonds
       moreutils
       mosquitto
