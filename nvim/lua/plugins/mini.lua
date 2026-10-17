@@ -62,7 +62,7 @@ return {
           hl = "MiniStatuslineDevinfo",
           strings = {
             git,
-            -- " ",
+            -- "|",
             diff,
             -- " ",
             diagnostics,
@@ -87,6 +87,11 @@ return {
             '%l/%L :: %2v/%-2{virtcol("$") - 1} (%p%%)',
           },
         },
+        -- clock!
+        {
+          hl = "MiniStatuslineFileinfo",
+          strings = { os.date "%I:%M" },
+        },
       }
     end
     require("mini.statusline").setup {
@@ -95,5 +100,9 @@ return {
         inactive = statusline,
       },
     }
+
+    -- statusline only re-evaluates on redraw, so nudge it every 10s to keep the clock fresh
+    local clock = vim.uv.new_timer()
+    clock:start(0, 10000, vim.schedule_wrap(function() vim.cmd.redrawstatus() end))
   end,
 }
