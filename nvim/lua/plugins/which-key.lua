@@ -18,6 +18,7 @@ return {
         { "<leader>t", group = "terminal" }, -- group
         { "<esc><esc>", hidden = true }, -- hide popup for <esc><esc> -> :noh
         { "s", group = "Surrounding" },
+        { "gS", desc = "splitjoin" },
       },
     }
   end,
