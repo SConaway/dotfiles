@@ -73,5 +73,6 @@ o.undofile = true
 
 o.splitbelow = true
 o.splitright = true
-o.foldmethod = "indent"
-o.foldlevel = 10
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- use treesitter for folds
+o.foldlevel = 99
