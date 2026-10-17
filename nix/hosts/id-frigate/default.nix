@@ -37,10 +37,12 @@
     trim.enable = true;
   };
 
+  # mntpool must have mountpoint=legacy so only this unit mounts it. With a
+  # native mountpoint, zfs-mount.service (`zfs mount -a`) races mnt.mount, and
+  # when mnt.mount loses with "dataset is busy" the boot drops to emergency mode.
   fileSystems."/mnt" = {
     device = "mntpool";
     fsType = "zfs";
-    options = [ "zfsutil" ];
   };
 
   # mntpool holds Frigate recordings/clips: write-once, read-almost-never,
@@ -66,13 +68,6 @@
       ${config.boot.zfs.package}/bin/zfs set compression=off mntpool
     '';
   };
-
-  systemd.packages = [
-    (pkgs.writeTextDir "lib/systemd/system/mnt.mount.d/timeout.conf" ''
-      [Mount]
-      TimeoutSec=600
-    '')
-  ];
 
   networking.firewall.allowedTCPPorts = [
     5000
