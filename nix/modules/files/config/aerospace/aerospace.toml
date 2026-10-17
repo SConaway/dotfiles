@@ -19,8 +19,9 @@ after-startup-command = [
 ]
 
 # Notify Sketchybar about workspace change
+# Also appends to a rolling log so aerospace_snapshot can show what triggered a switch
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; f=$HOME/aerospace-snapshots/events.log; mkdir -p "${f%/*}"; echo "$(date +%T) ws $AEROSPACE_PREV_WORKSPACE -> $AEROSPACE_FOCUSED_WORKSPACE front=$(/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)" | tr -d "\n")" >> "$f"; tail -n 300 "$f" > "$f.tmp" && mv "$f.tmp" "$f"'
 ]
 on-focus-changed = [
     'exec-and-forget sketchybar --trigger space_windows_change'
@@ -203,6 +204,8 @@ automatically-unhide-macos-hidden-apps = true
     # See: https://nikitabobko.github.io/AeroSpace/commands#mode
     alt-shift-semicolon = 'mode service'
     alt-shift-quote = 'exec-and-forget ~/.local/bin/aerospace_cleanup'
+    # capture state when AeroSpace glitches -> ~/aerospace-snapshots/
+    alt-shift-slash = 'exec-and-forget ~/.local/bin/aerospace_snapshot'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
