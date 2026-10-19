@@ -271,7 +271,12 @@
       mosquitto
       nix-output-monitor
       openscad-unstable
-      qbittorrent
+      # qtbase 6.12 deprecates Q_OS_MAC and qbittorrent builds with -Werror
+      (qbittorrent.overrideAttrs (old: {
+        env = (old.env or { }) // {
+          NIX_CFLAGS_COMPILE = "-Wno-deprecated-pragma";
+        };
+      }))
       rclone
       spotdl
       utm
