@@ -109,10 +109,15 @@
     })
 
     # atuin's pty e2e test times out in the darwin sandbox (nixpkgs#573527)
+    # and the Pi agent e2e_ai_sessions resume tests fail in the sandbox
+    # ("Pi is running this session here").
     (final: prev: {
       atuin = prev.atuin.overrideAttrs (old: {
+        # drop the unused AI feature: less to compile and test
+        buildFeatures = final.lib.remove "ai" old.buildFeatures;
         checkFlags = (old.checkFlags or [ ]) ++ [
           "--skip=filtered_commands_leave_no_captured_output"
+          "--skip=Agent__Pi"
         ];
       });
     })
