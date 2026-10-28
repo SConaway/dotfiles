@@ -221,7 +221,8 @@
       alacritty
       bootterm
       bun
-      ccache
+      # elfutils (Linux-only) is only a test dependency of ccache
+      (ccache.overrideAttrs { doCheck = false; })
       cmake
       ffmpeg
       ghostty-bin
