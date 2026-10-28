@@ -178,6 +178,7 @@
     "fuse-t"
     "handbrake-app"
     "imazing"
+    "lm-studio"
     "logitech-g-hub"
     "mediosz/tap/swipeaerospace"
     "minecraft"
@@ -196,9 +197,9 @@
     "syntax-highlight" # provides QuickLook extension for highlighting code files
     "tailscale-app"
     "telegram"
-    "lm-studio"
     "visual-studio-code"
     "vlc"
+    "vorssaint"
     "whatsapp"
     "zen"
   ];
