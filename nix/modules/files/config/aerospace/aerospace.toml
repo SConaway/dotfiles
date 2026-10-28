@@ -21,7 +21,7 @@ after-startup-command = [
 # Notify Sketchybar about workspace change
 # Also appends to a rolling log so aerospace_snapshot can show what triggered a switch
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; f=$HOME/aerospace-snapshots/events.log; mkdir -p "${f%/*}"; echo "$(date +%T) ws $AEROSPACE_PREV_WORKSPACE -> $AEROSPACE_FOCUSED_WORKSPACE front=$(/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)" | tr -d "\n")" >> "$f"; tail -n 300 "$f" > "$f.tmp" && mv "$f.tmp" "$f"'
+    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; f=$HOME/aerospace-snapshots/events.log; mkdir -p "${f%/*}"; echo "$(date +%T) ws $AEROSPACE_PREV_WORKSPACE -> $AEROSPACE_FOCUSED_WORKSPACE front=$(/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)" | head -1)" >> "$f"; tail -n 300 "$f" > "$f.tmp" && mv "$f.tmp" "$f"'
 ]
 on-focus-changed = [
     'exec-and-forget sketchybar --trigger space_windows_change'
