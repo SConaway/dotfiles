@@ -36,6 +36,14 @@ colmena apply --reboot --on ca-media
 home-manager switch --flake .#steven@<hostname>
 ```
 
+## 🎨 Formatting
+
+`nix fmt` formats every `.nix` file (nixfmt) and the Lua in `nvim/` (stylua, using `nvim/.stylua.toml`). Run it from anywhere inside the repo:
+```bash
+nix fmt              # format everything
+nix fmt -- --ci      # check only; exits non-zero if anything would change
+```
+
 ## 🛠 Integrations
 
 ### Neovim

@@ -299,6 +299,37 @@
       # enable `sudo nixos-install --flake  .#<host>`
       nixosConfigurations = self.colmenaHive.nodes;
 
+      # `nix fmt` from the repo root: nixfmt for .nix, stylua for nvim's lua
+      # (uses nvim/.stylua.toml).
+      formatter = forAllSystems (
+        system:
+        let
+          p = pkgs.${system};
+        in
+        p.nixfmt-tree.override {
+          runtimeInputs = [
+            p.nixfmt
+            p.stylua
+          ];
+          settings = {
+            on-unmatched = "info";
+            tree-root-file = ".git/index";
+            formatter.nixfmt = {
+              command = "nixfmt";
+              includes = [ "*.nix" ];
+            };
+            formatter.stylua = {
+              command = "stylua";
+              options = [
+                "--config-path"
+                "nvim/.stylua.toml"
+              ];
+              includes = [ "*.lua" ];
+            };
+          };
+        }
+      );
+
       devShells = forAllSystems (system: {
         default = pkgs.${system}.mkShell {
           buildInputs = [
