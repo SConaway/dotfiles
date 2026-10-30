@@ -32,7 +32,6 @@
     nixfmt
     nixfmt-tree
     nodejs
-    oh-my-zsh
     python3
     python313Packages.pip
     python313Packages.pygments
