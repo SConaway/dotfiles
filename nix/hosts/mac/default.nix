@@ -65,21 +65,21 @@
   #   })
   # ];
 
-  nixpkgs.overlays = [
-    # atuin's pty e2e test times out in the darwin sandbox (nixpkgs#573527)
-    # and the Pi agent e2e_ai_sessions resume tests fail in the sandbox
-    # ("Pi is running this session here").
-    (final: prev: {
-      atuin = prev.atuin.overrideAttrs (old: {
-        # drop the unused AI feature: less to compile and test
-        buildFeatures = final.lib.remove "ai" old.buildFeatures;
-        checkFlags = (old.checkFlags or [ ]) ++ [
-          "--skip=filtered_commands_leave_no_captured_output"
-          "--skip=Agent__Pi"
-        ];
-      });
-    })
-  ];
+  # nixpkgs.overlays = [
+  #   # atuin's pty e2e test times out in the darwin sandbox (nixpkgs#573527)
+  #   # and the Pi agent e2e_ai_sessions resume tests fail in the sandbox
+  #   # ("Pi is running this session here").
+  #   (final: prev: {
+  #     atuin = prev.atuin.overrideAttrs (old: {
+  #       # drop the unused AI feature: less to compile and test
+  #       buildFeatures = final.lib.remove "ai" old.buildFeatures;
+  #       checkFlags = (old.checkFlags or [ ]) ++ [
+  #         "--skip=filtered_commands_leave_no_captured_output"
+  #         "--skip=Agent__Pi"
+  #       ];
+  #     });
+  #   })
+  # ];
 
   # allow unfree packages
   # nixpkgs.config.allowUnfreePredicate =
@@ -236,12 +236,13 @@
       mosquitto
       nix-output-monitor
       openscad-unstable
-      # qtbase 6.12 deprecates Q_OS_MAC and qbittorrent builds with -Werror
-      (qbittorrent.overrideAttrs (old: {
-        env = (old.env or { }) // {
-          NIX_CFLAGS_COMPILE = "-Wno-deprecated-pragma";
-        };
-      }))
+      # # qtbase 6.12 deprecates Q_OS_MAC and qbittorrent builds with -Werror
+      # (qbittorrent.overrideAttrs (old: {
+      #   env = (old.env or { }) // {
+      #     NIX_CFLAGS_COMPILE = "-Wno-deprecated-pragma";
+      #   };
+      # }))
+      qbittorrent
       rclone
       spotdl
       utm
