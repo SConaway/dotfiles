@@ -21,7 +21,8 @@ ZSH_THEME=""
 
 HYPHEN_INSENSITIVE="true"
 
-COMPLETION_WAITING_DOTS=true
+# disabled: turns off line-wrap during completion, and a Ctrl-C there leaves it off
+# COMPLETION_WAITING_DOTS=true
 # DISABLE_MAGIC_FUNCTIONS=true
 ENABLE_CORRECTION=true
 export CORRECT_IGNORE='(ci|cu|.wrangler)'
