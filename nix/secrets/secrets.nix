@@ -11,9 +11,18 @@ let
   id-tailscale = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEkw9tMqTXBfceR1cos1y0q50kG1PKQAAYyTmV8zi48m";
 in
 {
-  "ca-qb/wireguard.age".publicKeys = [ ca-qb user ];
-  "nixpi/wifi-psk.age".publicKeys = [ nixpi user ];
-  "id-attic/atticd-jwt.age".publicKeys = [ id-attic user ];
+  "ca-qb/wireguard.age".publicKeys = [
+    ca-qb
+    user
+  ];
+  "nixpi/wifi-psk.age".publicKeys = [
+    nixpi
+    user
+  ];
+  "id-attic/atticd-jwt.age".publicKeys = [
+    id-attic
+    user
+  ];
   # Decryptable by every host running attic-push, plus mac and the
   # "user" key (steven's personal key, used as mac's agenix identity).
   "attic-push-token.age".publicKeys = [

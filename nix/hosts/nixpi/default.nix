@@ -26,7 +26,11 @@
 
   boot = {
     kernelPackages = lib.mkForce pkgs.linuxKernel.packages.linux_rpi4;
-    initrd.availableKernelModules = [ "xhci_pci" "usbhid" "usb_storage" ];
+    initrd.availableKernelModules = [
+      "xhci_pci"
+      "usbhid"
+      "usb_storage"
+    ];
     loader = {
       systemd-boot.enable = lib.mkForce false;
       efi.canTouchEfiVariables = lib.mkForce false;
@@ -41,7 +45,12 @@
     options = [ "noatime" ];
   };
 
-  swapDevices = [ { device = "/var/lib/swapfile"; size = 4096; } ];
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 4096;
+    }
+  ];
 
   hardware.enableRedistributableFirmware = true;
 

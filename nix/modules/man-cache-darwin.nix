@@ -183,19 +183,20 @@
       # write it for these literal paths, but reading a pre-built cache
       # through a MANDB_MAP keyed on the literal path works fine -- it's
       # only cache *creation* against these paths that man-db special-cases.
-      programs.man.man-db.extraConfig =
-        ''
-          MANDB_MAP /run/current-system/sw/share/man ${systemManCache}
-        ''
-        + lib.concatStrings (
-          lib.mapAttrsToList (name: src: "MANDB_MAP ${src} ${externalManCacheDir}/${name}\n") externalManSources
-        )
-        + lib.concatStrings (
-          lib.mapAttrsToList (name: _: ''
-            MANDATORY_MANPATH ${externalManCacheDir}/${name}-src
-            MANDB_MAP ${externalManCacheDir}/${name}-src ${externalManCacheDir}/${name}
-          '') xcodeManSources
-        );
+      programs.man.man-db.extraConfig = ''
+        MANDB_MAP /run/current-system/sw/share/man ${systemManCache}
+      ''
+      + lib.concatStrings (
+        lib.mapAttrsToList (
+          name: src: "MANDB_MAP ${src} ${externalManCacheDir}/${name}\n"
+        ) externalManSources
+      )
+      + lib.concatStrings (
+        lib.mapAttrsToList (name: _: ''
+          MANDATORY_MANPATH ${externalManCacheDir}/${name}-src
+          MANDB_MAP ${externalManCacheDir}/${name}-src ${externalManCacheDir}/${name}
+        '') xcodeManSources
+      );
 
       # Rebuilds the mandb caches for externalManSources on every home-manager
       # activation (i.e. every `darwin-rebuild switch`), since -- unlike the

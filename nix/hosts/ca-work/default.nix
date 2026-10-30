@@ -32,12 +32,14 @@
   # ];
 
   # Extra system packages
-  environment.systemPackages = (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
-    claude-code
-  ]) ++ [
-    inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
-    pkgs.leaf-markdown-viewer
-  ];
+  environment.systemPackages =
+    (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
+      claude-code
+    ])
+    ++ [
+      inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
+      pkgs.leaf-markdown-viewer
+    ];
 
   # programs.nix-ld.enable = true;
   # programs.nix-ld.libraries = with pkgs; [

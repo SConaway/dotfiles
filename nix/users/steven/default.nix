@@ -19,11 +19,8 @@ in
 
   # Link other config files
   xdg.configFile = lib.mkIf isDarwin {
-    "aerospace/aerospace.toml".source =
-      ../../modules/files/config/aerospace/aerospace.toml;
-    "aerospace-swipe/config.json".source =
-      ../../modules/files/config/aerospace-swipe/config.json;
-    "alacritty/alacritty.toml".source =
-      ../../modules/files/config/alacritty/alacritty.toml;
+    "aerospace/aerospace.toml".source = ../../modules/files/config/aerospace/aerospace.toml;
+    "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
+    "alacritty/alacritty.toml".source = ../../modules/files/config/alacritty/alacritty.toml;
   };
 }
