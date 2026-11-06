@@ -129,6 +129,9 @@
             id-tailscale = import nixpkgs {
               system = "x86_64-linux";
             };
+            id-work = import nixpkgs-unstable {
+              system = "x86_64-linux";
+            };
             small = import nixpkgs-unstable {
               system = "x86_64-linux";
             };
@@ -274,6 +277,20 @@
             (mkHmConfig "id-tailscale")
           ];
           deployment.targetHost = "id-tailscale";
+          deployment.targetUser = "steven";
+          deployment.tags = [
+            "id"
+            "linux"
+          ];
+        };
+
+        id-work = {
+          imports = [
+            ./hosts/id-work/default.nix
+            home-manager-unstable.nixosModules.home-manager
+            (mkHmConfig "id-work")
+          ];
+          deployment.targetHost = "192.168.0.33";
           deployment.targetUser = "steven";
           deployment.tags = [
             "id"

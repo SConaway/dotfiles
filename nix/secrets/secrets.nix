@@ -9,6 +9,7 @@ let
   ca-actual = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAkitZJsJ9+7VACitP/eUjboc2YcvPW4oEp8mXQlwUGv";
   small = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIdgmL6YLhqFF34HSQyn75E+npPNr+7c/ag3/4PptI5c";
   id-tailscale = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEkw9tMqTXBfceR1cos1y0q50kG1PKQAAYyTmV8zi48m";
+  id-work = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBAjjdJrxetmLngWl3/1sJ/am08dzMIApJKaPEhqonZz";
 in
 {
   "ca-qb/wireguard.age".publicKeys = [
@@ -31,6 +32,7 @@ in
     ca-lyfe
     ca-actual
     id-tailscale
+    id-work
     id-attic
     user
   ];
