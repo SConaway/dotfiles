@@ -37,6 +37,7 @@
     python313Packages.pygments
     ripgrep
     rsync
+    tcpdump
     tmux
     tree
     unzip
