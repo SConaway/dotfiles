@@ -59,7 +59,7 @@
       "flakes"
     ];
 
-    # Pull-through cache for source-built packages (colmena, leaf, etc.)
+    # Pull-through cache for source-built packages (leaf, etc.)
     # served by id-attic over Tailscale.
     substituters = [
       "http://id-attic:8080/homelab"

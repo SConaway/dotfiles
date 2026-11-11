@@ -70,6 +70,20 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
 
+      # nixpkgs' leaf build sets RUSTONIG_SYSTEM_LIBONIG but omits pkg-config/oniguruma, so it
+      # fails (and is never cached) and gets compiled from source on every deploy.
+      leafFix =
+        final: prev:
+        if prev ? leaf-markdown-viewer then
+          {
+            leaf-markdown-viewer = prev.leaf-markdown-viewer.overrideAttrs (old: {
+              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
+              buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
+            });
+          }
+        else
+          { };
+
       mkHmConfig = hostname: {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
@@ -97,43 +111,56 @@
         meta = {
           nixpkgs = import nixpkgs {
             system = "x86_64-linux";
+            overlays = [ leafFix ];
           };
           nodeNixpkgs = {
             ca-actual = import nixpkgs-unstable {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             ca-media = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             ca-meshview = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             ca-qb = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             ca-work = import nixpkgs-unstable {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             ca-lyfe = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             nixpi = import nixpkgs {
               system = "aarch64-linux";
+              overlays = [ leafFix ];
             };
             id-attic = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             id-frigate = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             id-tailscale = import nixpkgs {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             id-work = import nixpkgs-unstable {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
             small = import nixpkgs-unstable {
               system = "x86_64-linux";
+              overlays = [ leafFix ];
             };
           };
           specialArgs = { inherit inputs; };
@@ -350,7 +377,7 @@
       devShells = forAllSystems (system: {
         default = pkgs.${system}.mkShell {
           buildInputs = [
-            colmena.packages.${system}.colmena
+            pkgs.${system}.colmena
             agenix.packages.${system}.default
           ];
         };

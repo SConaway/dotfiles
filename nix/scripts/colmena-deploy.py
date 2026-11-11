@@ -8,10 +8,11 @@
 colmena's own `--on`/`-p` only support one global parallelism limit, but this fleet
 needs per-location concurrency plus two ordering constraints colmena can't express:
 
-  * `ca-work` is the only colmena host that builds the `leaf` package from source
-    (modules/leaf.nix) and pushes it to the shared id-attic binary cache that every
-    host substitutes from (modules/shared.nix). It runs alone, first, to warm that
-    cache before anything else starts building.
+  * `ca-work` builds the `leaf` package from source (nixpkgs' leaf-markdown-viewer
+    plus the `leafFix` overlay in flake.nix; it isn't in cache.nixos.org because
+    nixpkgs' own build is broken) and pushes it to the shared id-attic binary cache
+    that every host substitutes from (modules/shared.nix). It runs alone, first, to
+    warm that cache before anything else starts building.
   * `id-attic` runs the binary cache server itself (services.atticd). Rebooting it
     briefly interrupts the cache, so it runs alone, last, after everything else has
     finished deploying.

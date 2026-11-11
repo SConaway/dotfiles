@@ -37,7 +37,7 @@
       claude-code
     ])
     ++ [
-      inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
+      pkgs.colmena
       pkgs.leaf-markdown-viewer
     ];
 

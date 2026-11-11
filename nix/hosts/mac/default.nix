@@ -32,7 +32,7 @@
       "steven"
     ];
 
-    # Pull-through caches for source-built packages (colmena, zsh-patina, etc.)
+    # Pull-through caches for source-built packages (zsh-patina, etc.)
     # served by id-attic over Tailscale, and colmena's own binary cache. Set
     # here (rather than in ~/.config/nix/nix.conf) so they're part of the
     # daemon's own trusted config regardless of the client-override trust
