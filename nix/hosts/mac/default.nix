@@ -164,9 +164,11 @@
     "espressif/eim/eim"
   ];
   homebrew.casks = [
+    "affinity" # Canva Affinity
     "anki"
     "antigravity-cli"
     "arduino-ide"
+    "balenaetcher"
     "bambu-studio"
     "betterdisplay"
     "calibre"
@@ -193,6 +195,7 @@
     "setapp"
     "slack"
     "spotify"
+    "steam"
     "surfshark"
     "syntax-highlight" # provides QuickLook extension for highlighting code files
     "tailscale-app"
@@ -201,6 +204,7 @@
     "vlc"
     "vorssaint"
     "whatsapp"
+    "wireshark-chmodbpf"
     "zen"
   ];
   homebrew.masApps = {
