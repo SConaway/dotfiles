@@ -9,14 +9,13 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-unstable-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
     colmena = {
       url = "github:nix-community/colmena";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     darwin = {
       url = "github:lnl7/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -29,7 +28,7 @@
     determinate = {
       url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
       # this is only used on my mac.
-      inputs.nixpkgs.follows = "nixpkgs-unstable-small";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     agenix = {
       url = "github:ryantm/agenix";
@@ -50,7 +49,6 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
-      nixpkgs-unstable-small,
       colmena,
       darwin,
       home-manager,
