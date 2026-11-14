@@ -48,6 +48,11 @@
 
   services.tailscale.enable = true;
 
+  # SSH is reachable over Tailscale only: this VPS has a public IP and was
+  # taking constant brute-force traffic on port 22.
+  services.openssh.openFirewall = false;
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
   environment.systemPackages = with pkgs; [
     leaf-markdown-viewer
   ];

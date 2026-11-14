@@ -51,6 +51,8 @@
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
+  # NixOS defaults this to true, which still exposes PAM password prompts.
+  services.openssh.settings.KbdInteractiveAuthentication = false;
 
   # Allow passwordless sudo for wheel group (fixes deployment automation)
   security.sudo.wheelNeedsPassword = false;
