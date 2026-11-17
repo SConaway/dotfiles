@@ -315,7 +315,7 @@
             home-manager-unstable.nixosModules.home-manager
             (mkHmConfig "id-work")
           ];
-          deployment.targetHost = "192.168.0.33";
+          deployment.targetHost = "id-work";
           deployment.targetUser = "steven";
           deployment.tags = [
             "id"
