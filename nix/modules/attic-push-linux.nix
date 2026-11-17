@@ -21,6 +21,11 @@ in
       "tailscaled.service"
     ];
     wants = [ "network-online.target" ];
+    # Talk to nix-daemon instead of opening /nix/var/nix/db directly. In direct
+    # mode the watcher holds a shared lock on big-lock for its whole lifetime,
+    # which blocks anything that needs exclusive access (e.g. nix-env run by
+    # switch-to-configuration) and wedges deploys.
+    environment.NIX_REMOTE = "daemon";
     serviceConfig = {
       ExecStart = watchScript;
       Restart = "on-failure";
