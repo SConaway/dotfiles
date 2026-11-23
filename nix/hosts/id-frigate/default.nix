@@ -43,7 +43,14 @@
   fileSystems."/mnt" = {
     device = "mntpool";
     fsType = "zfs";
+    # Don't drop to emergency mode if the recordings pool is missing/empty;
+    # the rest of the VM (ssh, docker) should still come up.
+    options = [ "nofail" ];
   };
+
+  # If /mnt fails to mount, boot continues (nofail above) but docker is held
+  # back, so Frigate can't start and write recordings onto the root disk.
+  systemd.services.docker.unitConfig.RequiresMountsFor = [ "/mnt" ];
 
   # mntpool holds Frigate recordings/clips: write-once, read-almost-never,
   # already-compressed video. Skip ARC data caching and compression so it
