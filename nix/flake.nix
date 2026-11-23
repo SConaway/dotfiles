@@ -68,20 +68,6 @@
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
 
-      # nixpkgs' leaf build sets RUSTONIG_SYSTEM_LIBONIG but omits pkg-config/oniguruma, so it
-      # fails (and is never cached) and gets compiled from source on every deploy.
-      leafFix =
-        final: prev:
-        if prev ? leaf-markdown-viewer then
-          {
-            leaf-markdown-viewer = prev.leaf-markdown-viewer.overrideAttrs (old: {
-              nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
-              buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
-            });
-          }
-        else
-          { };
-
       mkHmConfig = hostname: {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
@@ -109,56 +95,56 @@
         meta = {
           nixpkgs = import nixpkgs {
             system = "x86_64-linux";
-            overlays = [ leafFix ];
+            # overlays = [ ];
           };
           nodeNixpkgs = {
             ca-actual = import nixpkgs-unstable {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             ca-media = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             ca-meshview = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             ca-qb = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             ca-work = import nixpkgs-unstable {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             ca-lyfe = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             nixpi = import nixpkgs {
               system = "aarch64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             id-attic = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             id-frigate = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             id-tailscale = import nixpkgs {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             id-work = import nixpkgs-unstable {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
             small = import nixpkgs-unstable {
               system = "x86_64-linux";
-              overlays = [ leafFix ];
+              # overlays = [ ];
             };
           };
           specialArgs = { inherit inputs; };
