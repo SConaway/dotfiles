@@ -2,8 +2,27 @@
 -- time this file runs (see lua/config/init.lua), so `map` is safe to use.
 local map = Snacks.keymap.set
 
-map("n", "<C-q>", ":q<cr>", { desc = "Quit" })
-map("n", "<leader>q", ":q<cr>", { desc = "Quit" })
+-- Quit immediately if nothing is modified; otherwise require a second press
+-- within `confirm_ms` to force quit.
+local confirm_ms = 2000
+local quit_pending = false
+
+local quit = function()
+  local dirty_bufs = vim.fn.getbufinfo { bufmodified = 1 }
+  if dirty_bufs == nil or next(dirty_bufs) == nil then
+    vim.cmd.quit()
+  elseif quit_pending then
+    quit_pending = false
+    vim.cmd.quit { bang = true }
+  else
+    quit_pending = true
+    vim.notify("Unsaved changes: press again to quit without saving", vim.log.levels.WARN)
+    vim.defer_fn(function() quit_pending = false end, confirm_ms)
+  end
+end
+
+map("n", "<C-q>", quit, { desc = "Quit" })
+map("n", "<leader>q", quit, { desc = "Quit" })
 map("n", "<leader>w", ":w<cr>", { desc = "Save" })
 map("n", "<esc><esc>", ":noh<cr>", { desc = ":noh" })
 map("n", "U", "<C-r>", { desc = "Redo" })
