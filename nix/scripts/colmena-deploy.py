@@ -6,13 +6,8 @@
 """Location-aware `colmena apply --reboot` orchestrator for this flake's hive.
 
 colmena's own `--on`/`-p` only support one global parallelism limit, but this fleet
-needs per-location concurrency plus two ordering constraints colmena can't express:
+needs per-location concurrency plus an ordering constraint colmena can't express:
 
-  * `ca-work` builds the `leaf` package from source (nixpkgs' leaf-markdown-viewer
-    plus the `leafFix` overlay in flake.nix; it isn't in cache.nixos.org because
-    nixpkgs' own build is broken) and pushes it to the shared id-attic binary cache
-    that every host substitutes from (modules/shared.nix). It runs alone, first, to
-    warm that cache before anything else starts building.
   * `id-attic` runs the binary cache server itself (services.atticd). Rebooting it
     briefly interrupts the cache, so it runs alone, last, after everything else has
     finished deploying.
@@ -30,14 +25,13 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-LEAF_BUILD_HOST = "ca-work"
 CACHE_HOST = "id-attic"
 
 # Hosts that exist in the flake but aren't reliably up (e.g. usually powered off).
 # Edit this set to persistently skip them, or use --skip/--include for a one-off run.
 DISABLED_HOSTS: set[str] = {"nixpi", "ca-meshview"}
 
-CA_CONCURRENCY = 2
+CA_CONCURRENCY = 3
 ID_CONCURRENCY = 3
 UNGROUPED_CONCURRENCY = 0  # 0 = unlimited, per `colmena apply -p`
 
@@ -73,12 +67,12 @@ def discover_tags() -> dict[str, list[str]]:
 
 
 def build_groups(tags: dict[str, list[str]]) -> tuple[list[str], list[str], list[str]]:
-    ca_hosts = sorted(h for h, t in tags.items() if "ca" in t and h != LEAF_BUILD_HOST)
+    ca_hosts = sorted(h for h, t in tags.items() if "ca" in t)
     id_hosts = sorted(h for h, t in tags.items() if "id" in t and h != CACHE_HOST)
     ungrouped = sorted(
         h
         for h, t in tags.items()
-        if "ca" not in t and "id" not in t and h not in (LEAF_BUILD_HOST, CACHE_HOST)
+        if "ca" not in t and "id" not in t and h != CACHE_HOST
     )
     return ca_hosts, id_hosts, ungrouped
 
@@ -138,48 +132,38 @@ async def main_async(dry_run: bool, disabled: set[str]) -> int:
         tags = {h: t for h, t in tags.items() if h not in disabled}
     ca_hosts, id_hosts, ungrouped = build_groups(tags)
 
-    leaf_build_host = LEAF_BUILD_HOST if LEAF_BUILD_HOST in tags else None
     cache_host = CACHE_HOST if CACHE_HOST in tags else None
 
     print("Discovered groups:")
-    print(f"  phase 1 (leaf build, solo):  {leaf_build_host}")
-    print(f"  phase 2 ca   (-p {CA_CONCURRENCY}):        {ca_hosts}")
-    print(f"  phase 2 id   (-p {ID_CONCURRENCY}):        {id_hosts}")
-    print(f"  phase 2 rest (-p unlimited): {ungrouped}")
-    print(f"  phase 3 (cache host, solo):  {cache_host}")
+    print(f"  phase 1 ca   (-p {CA_CONCURRENCY}):        {ca_hosts}")
+    print(f"  phase 1 id   (-p {ID_CONCURRENCY}):        {id_hosts}")
+    print(f"  phase 1 rest (-p unlimited): {ungrouped}")
+    print(f"  phase 2 (cache host, solo):  {cache_host}")
     print()
 
-    if leaf_build_host is None:
-        print(f"{LEAF_BUILD_HOST} is disabled; skipping phase 1.")
-    else:
-        rc = run_solo("phase1", colmena_cmd([leaf_build_host]), dry_run)
-        if rc != 0:
-            print(f"phase 1 ({leaf_build_host}) failed with exit code {rc}; aborting.")
-            return rc
-
-    phase2 = []
+    phase1 = []
     if ca_hosts:
-        phase2.append(("ca", colmena_cmd(ca_hosts, parallel=CA_CONCURRENCY, verbose=True)))
+        phase1.append(("ca", colmena_cmd(ca_hosts, parallel=CA_CONCURRENCY, verbose=True)))
     if id_hosts:
-        phase2.append(("id", colmena_cmd(id_hosts, parallel=ID_CONCURRENCY, verbose=True)))
+        phase1.append(("id", colmena_cmd(id_hosts, parallel=ID_CONCURRENCY, verbose=True)))
     if ungrouped:
-        phase2.append(
+        phase1.append(
             ("ungrouped", colmena_cmd(ungrouped, parallel=UNGROUPED_CONCURRENCY, verbose=True))
         )
 
-    results = await asyncio.gather(*(run_group(label, cmd, dry_run) for label, cmd in phase2))
-    failed = [label for (label, _), rc in zip(phase2, results) if rc != 0]
+    results = await asyncio.gather(*(run_group(label, cmd, dry_run) for label, cmd in phase1))
+    failed = [label for (label, _), rc in zip(phase1, results) if rc != 0]
     if failed:
-        print(f"phase 2 groups failed: {', '.join(failed)}; skipping phase 3 ({CACHE_HOST}).")
+        print(f"phase 1 groups failed: {', '.join(failed)}; skipping phase 2 ({CACHE_HOST}).")
         return 1
 
     if cache_host is None:
-        print(f"{CACHE_HOST} is disabled; skipping phase 3.")
+        print(f"{CACHE_HOST} is disabled; skipping phase 2.")
         return 0
 
-    rc = run_solo("phase3", colmena_cmd([cache_host]), dry_run)
+    rc = run_solo("phase2", colmena_cmd([cache_host]), dry_run)
     if rc != 0:
-        print(f"phase 3 ({cache_host}) failed with exit code {rc}.")
+        print(f"phase 2 ({cache_host}) failed with exit code {rc}.")
         return rc
 
     print("all phases completed successfully.")
