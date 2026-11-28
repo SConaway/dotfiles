@@ -1,0 +1,6 @@
+{
+  "name": "desktop-statusline",
+  "version": "0.1.0",
+  "description": "Shows my CLI status line (usage bars and branch) above the prompt in the desktop app",
+  "types": "./types/index.d.ts"
+}
