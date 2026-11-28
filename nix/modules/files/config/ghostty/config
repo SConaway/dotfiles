@@ -1,0 +1,37 @@
+# Window
+window-decoration = false
+background-opacity = 0.9
+window-padding-x = 10
+window-padding-y = 10
+quit-after-last-window-closed = true
+
+# Font
+font-family = MesloLGS Nerd Font
+font-size = 16
+
+# Selection
+copy-on-select = clipboard
+right-click-action = paste
+
+# Cursor
+cursor-style = underline
+cursor-style-blink = false
+
+# Keyboard bindings (macOS Command key)
+keybind = cmd+t=new_window
+keybind = global:alt+shift+t=new_window
+# keybind = alt+shift+t=new_window
+# use proper ESC[1;3D (left) and ESC[1;3C
+# for Alt-left/right rather than ^[b and ^[f
+keybind = alt+left=unbind
+keybind = alt+right=unbind
+
+command = /etc/profiles/per-user/steven/bin/zsh
+
+shell-integration-features = ssh-env,sudo,cursor,title
+
+scrollback-limit = 100000000
+
+# OSC 52
+clipboard-read = allow
+clipboard-write = allow

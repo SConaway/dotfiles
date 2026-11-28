@@ -18,9 +18,18 @@ in
   programs.home-manager.enable = true;
 
   # Link other config files
+  home.file = {
+    ".gitconfig".source = ../../modules/files/config/git/gitconfig;
+    ".gitignore_global".source = ../../modules/files/config/git/gitignore_global;
+  }
+  // lib.optionalAttrs isDarwin {
+    ".gitconfig.os".source = ../../modules/files/config/git/gitconfig-darwin;
+  };
+
   xdg.configFile = lib.mkIf isDarwin {
     "aerospace/aerospace.toml".source = ../../modules/files/config/aerospace/aerospace.toml;
     "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
     "alacritty/alacritty.toml".source = ../../modules/files/config/alacritty/alacritty.toml;
+    "ghostty/config".source = ../../modules/files/config/ghostty/config;
   };
 }

@@ -1,0 +1,66 @@
+[user]
+name = Steven Conaway
+email = steven.conaway@icloud.com
+# signingkey = CEE800CE73DC8E76
+
+[github]
+user = SConaway
+
+# Per-OS settings; git skips this if the file is absent
+[include]
+path = ~/.gitconfig.os
+
+[rerere]
+enabled = true
+autoupdate = true
+
+[core]
+autocrlf = input
+untrackedcache = true
+# fsmonitor = true
+excludesfile = ~/.gitignore_global
+
+[push]
+default = current
+
+[filter "lfs"]
+clean = git-lfs clean -- %f
+smudge = git-lfs smudge -- %f
+process = git-lfs filter-process
+required = true
+
+# [commit]
+# gpgsign = true
+
+# [gpg]
+# program = /usr/local/MacGPG2/bin/gpg
+
+# [pull]
+# rebase = true
+
+[alias]
+parent = rev-parse --abbrev-ref --symbolic-full-name @{u}
+last = log -1 HEAD
+contributors = shortlog --summary --numbered
+bw = blame -w
+br = branch
+tg = for-each-ref --sort=taggerdate --format='%(refname:short)' refs/tags/
+recommit = "!git commit -F \"$(git rev-parse --git-dir)\"/commit.save"
+loq = log
+
+[init]
+defaultBranch = main
+
+[help]
+autocorrect = 20
+
+[diff]
+tool = nvim
+colorMoved = default
+
+[difftool "nvim"]
+cmd = nvim -d \"$LOCAL\" \"$REMOTE\"
+[difftool]
+prompt = false
+
+# vi: set commentstring=#\ %s:
