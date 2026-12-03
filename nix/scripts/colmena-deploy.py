@@ -29,7 +29,7 @@ CACHE_HOST = "id-attic"
 
 # Hosts that exist in the flake but aren't reliably up (e.g. usually powered off).
 # Edit this set to persistently skip them, or use --skip/--include for a one-off run.
-DISABLED_HOSTS: set[str] = {"nixpi", "ca-meshview"}
+DISABLED_HOSTS: set[str] = {"nixpi5", "ca-meshview"}
 
 CA_CONCURRENCY = 3
 ID_CONCURRENCY = 3

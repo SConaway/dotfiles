@@ -2,8 +2,14 @@
   description = "NixOS Hive";
 
   nixConfig = {
-    extra-substituters = [ "https://colmena.cachix.org" ];
-    extra-trusted-public-keys = [ "colmena.cachix.org-1:7BzpDnjjH8ki2CT3f6GdOk7QAzPOl+1t3LvTLXqYcSg=" ];
+    extra-substituters = [
+      "https://colmena.cachix.org"
+      "https://nixos-raspberrypi.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "colmena.cachix.org-1:7BzpDnjjH8ki2CT3f6GdOk7QAzPOl+1t3LvTLXqYcSg="
+      "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
+    ];
   };
 
   inputs = {
@@ -49,6 +55,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # Deliberately no `inputs.nixpkgs.follows`: the prebuilt kernel/packages in
+    # the cachix cache only match nixos-raspberrypi's own pinned nixpkgs.
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -67,6 +76,7 @@
       agenix,
       disko,
       llm-agents,
+      nixos-raspberrypi,
       ...
     }@inputs:
     let
@@ -78,6 +88,10 @@
       ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+
+      sshKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHa5ZkCZmgH2SA1S1BolZMm7172xb0AlOzkG1iYYJ32R"
+      ];
 
       mkHmConfig = hostname: {
         home-manager.useGlobalPkgs = true;
@@ -142,12 +156,12 @@
               system = "x86_64-linux";
               # overlays = [ ];
             };
+            # nixos-raspberrypi's own nixpkgs, so the cachix kernel/firmware hit.
+            nixpi5 = import nixos-raspberrypi.inputs.nixpkgs {
+              system = "aarch64-linux";
+            };
             ca-lyfe = import nixpkgs {
               system = "x86_64-linux";
-              # overlays = [ ];
-            };
-            nixpi = import nixpkgs {
-              system = "aarch64-linux";
               # overlays = [ ];
             };
             id-attic = import nixpkgs {
@@ -172,6 +186,8 @@
             };
           };
           specialArgs = { inherit inputs; };
+          # nixos-raspberrypi's board modules look this up as a module arg.
+          nodeSpecialArgs.nixpi5 = { inherit nixos-raspberrypi; };
 
         };
         defaults = {
@@ -235,13 +251,20 @@
           ];
         };
 
-        nixpi = {
+        # Same wiring as nixos-raspberrypi.lib.nixosSystem (see its
+        # lib/internal.nix); `nixos-raspberrypi` reaches modules via specialArgs.
+        nixpi5 = {
           imports = [
-            ./hosts/nixpi/default.nix
+            nixos-raspberrypi.lib.int.default-nixos-raspberrypi-config
+            nixos-raspberrypi.nixosModules.trusted-nix-caches
+            nixos-raspberrypi.nixosModules.raspberry-pi-5.base
+            nixos-raspberrypi.nixosModules.raspberry-pi-5.display-vc4
+            nixos-raspberrypi.nixosModules.raspberry-pi-5.bluetooth
+            ./hosts/nixpi5/default.nix
             home-manager.nixosModules.home-manager
-            (mkHmConfig "nixpi")
+            (mkHmConfig "nixpi5")
           ];
-          deployment.targetHost = "nixpi";
+          deployment.targetHost = "nixpi5";
           deployment.targetUser = "steven";
           deployment.tags = [
             "pi"
@@ -349,7 +372,55 @@
       };
 
       # enable `sudo nixos-install --flake  .#<host>`
-      nixosConfigurations = self.colmenaHive.nodes;
+      nixosConfigurations = self.colmenaHive.nodes // {
+        # Headless installer image with my SSH key and wifi baked in:
+        #   WIFI_PSK='...' nix build --impure .#installerImages.nixpi5
+        # (--impure so the passphrase is read from the environment, not git.)
+        nixpi5-installer = nixos-raspberrypi.lib.nixosInstaller {
+          specialArgs = inputs // {
+            inherit nixos-raspberrypi;
+          };
+          modules = [
+            nixos-raspberrypi.inputs.nixos-images.nixosModules.sdimage-installer
+            (
+              {
+                config,
+                lib,
+                modulesPath,
+                ...
+              }:
+              {
+                imports = with nixos-raspberrypi.nixosModules; [
+                  raspberry-pi-5.base
+                ];
+                disabledModules = [
+                  (modulesPath + "/installer/sd-card/sd-image-aarch64-installer.nix")
+                ];
+                image.baseName =
+                  let
+                    cfg = config.boot.loader.raspberry-pi;
+                  in
+                  lib.mkOverride 40 "nixos-installer-rpi${cfg.variant}-${cfg.bootloader}";
+
+                # Wifi for headless first boot. Same SSID as hosts/nixpi5.
+                networking.networkmanager.enable = lib.mkForce false;
+                networking.wireless.iwd.enable = lib.mkForce false;
+                networking.wireless = {
+                  enable = lib.mkForce true;
+                  interfaces = [ "wld0" ];
+                  networks."MyFi".psk = builtins.getEnv "WIFI_PSK";
+                };
+                hardware.enableRedistributableFirmware = true;
+
+                users.users.nixos.openssh.authorizedKeys.keys = sshKeys;
+                users.users.root.openssh.authorizedKeys.keys = sshKeys;
+              }
+            )
+          ];
+        };
+      };
+
+      installerImages.nixpi5 = self.nixosConfigurations.nixpi5-installer.config.system.build.sdImage;
 
       # `nix fmt` from the repo root: nixfmt for .nix, stylua for nvim's lua
       # (uses nvim/.stylua.toml).

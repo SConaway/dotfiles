@@ -2,7 +2,7 @@ let
   user = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHa5ZkCZmgH2SA1S1BolZMm7172xb0AlOzkG1iYYJ32R";
 
   ca-qb = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKs8Iya0lJk+LHvEks2geAQEARdaun4fTLgRlbmd5eK+";
-  nixpi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF+TKkDGH+mGN9pGtr2Itswro73xlp94qSDU80NBi5cO";
+  nixpi5 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDJ45TIwYypl56pJZ5Lqe4OXhExWSAs84n3wXP8FWU1o";
   ca-lyfe = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOuHmsK8p8diqygxzukYydUY3XY/VuuaC203CmrSc1Fe";
   id-attic = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJssKz+xwWfNM+ZUu5VfuLlZQkMFcqLUhrfnffC1qAZP";
   ca-work = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFW0fbol4QVcMuwvVcFAzKickzXNbAyfet2jjMW3TCXk";
@@ -16,8 +16,8 @@ in
     ca-qb
     user
   ];
-  "nixpi/wifi-psk.age".publicKeys = [
-    nixpi
+  "nixpi5/wifi-psk.age".publicKeys = [
+    nixpi5
     user
   ];
   "id-attic/atticd-jwt.age".publicKeys = [
