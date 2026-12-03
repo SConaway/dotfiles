@@ -27,7 +27,8 @@ def reset(ts, weekly):
 
 def part(label, p, r="", width=10):
     if p is None:
-        return f"{label} {DIM}{"-" * width} --{RST}"
+        dashes = "-" * width  # not inline: nested quotes need Python 3.12+
+        return f"{label} {DIM}{dashes} --{RST}"
     n = max(0, min(width, round(p / 100 * width)))
     c = color(p)
     bar = f"{c}{FULL * n}{RST}{DIM}{EMPTY * (width - n)}{RST}"
