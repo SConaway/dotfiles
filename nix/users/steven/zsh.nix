@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   programs.zsh = {
@@ -14,7 +19,7 @@
       # Source zshrc (minus the atuin init which HM handles)
       ${builtins.readFile ../../../shell/zshrc}
 
-      eval "$(zsh-patina activate)"
+      ${lib.optionalString (pkgs ? zsh-patina) ''eval "$(zsh-patina activate)"''}
 
       # zprof
     '';

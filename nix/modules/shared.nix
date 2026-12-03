@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -46,9 +47,10 @@
     yarn
     zellij
     zsh
-    zsh-patina
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
-  ];
+  ]
+  # zsh-patina isn't in nixpkgs 25.11 (intel-mac)
+  ++ lib.optional (pkgs ? zsh-patina) pkgs.zsh-patina;
 
   nix.settings.auto-optimise-store = true;
 
