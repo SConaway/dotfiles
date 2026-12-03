@@ -22,6 +22,10 @@
 
   services.tailscale.enable = true;
 
+  # Build aarch64 (Raspberry Pi) images/closures here via qemu-user.
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+  nix.settings.extra-platforms = [ "aarch64-linux" ];
+
   # Desktop
   # services.xserver.enable = true;
   # services.xserver.displayManager.lightdm.enable = true;
