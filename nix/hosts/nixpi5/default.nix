@@ -87,6 +87,9 @@
 
   # Gentler Pi 5 fan curve (stock: 50/60/67.5/75 C). Temps in millidegrees,
   # speeds are PWM 0-255. The SoC starts throttling at 80 C.
+  # Also the red power LED: the kernel leaves it off by default. A heartbeat
+  # shows the kernel is alive (it stops if the kernel hangs) and speeds up with
+  # load.
   hardware.raspberry-pi.config.all.base-dt-params =
     lib.mapAttrs
       (_: value: {
@@ -106,6 +109,7 @@
         fan_temp3 = 77500;
         fan_temp3_hyst = 5000;
         fan_temp3_speed = 250;
+        pwr_led_trigger = "heartbeat";
       };
 
   # The brcmfmac firmware can wedge after the router reboots or deauths us
