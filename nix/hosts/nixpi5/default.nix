@@ -27,6 +27,15 @@
     enable = true;
     interfaces = [ "wld0" ];
     secretsFile = config.age.secrets.wifi-psk.path;
+    # Prefer 5 GHz: the router's other radio has rejected association at boot
+    # (status_code=16), after which wpa_supplicant sits silent until restarted.
+    # The plain entry is the fallback for when 5 GHz is not there.
+    networks."MyFi-5GHz" = {
+      ssid = "MyFi";
+      pskRaw = "ext:WIFI_PSK";
+      priority = 10;
+      extraConfig = "freq_list=5180 5200 5220 5240 5260 5280 5300 5320 5500 5520 5540 5560 5580 5600 5620 5640 5660 5680 5700 5720 5745 5765 5785 5805 5825";
+    };
     networks."MyFi".pskRaw = "ext:WIFI_PSK";
   };
 
@@ -98,6 +107,61 @@
         fan_temp3_hyst = 5000;
         fan_temp3_speed = 250;
       };
+
+  # The brcmfmac firmware can wedge after the router reboots or deauths us
+  # (journal: "brcmf_set_channel ... fail, reason -52", then wpa_supplicant goes
+  # silent and wld0 never comes back). Neither unit crashes, so Restart= cannot
+  # help; instead poll for an IPv4 address and escalate:
+  #   3 failed checks: restart wpa_supplicant + dhcpcd
+  #   6 failed checks: also reload the brcmfmac driver, then repeat.
+  systemd.services.wifi-watchdog = {
+    description = "Recover wld0 when Wi-Fi stays down";
+    serviceConfig = {
+      Type = "oneshot";
+      RuntimeDirectory = "wifi-watchdog";
+      RuntimeDirectoryPreserve = "yes";
+    };
+    path = with pkgs; [
+      iproute2
+      gnugrep
+      kmod
+      systemd
+    ];
+    script = ''
+      state=/run/wifi-watchdog/fails
+      n=$(cat "$state" 2>/dev/null || echo 0)
+      if ip -4 addr show dev wld0 2>/dev/null | grep -q 'inet '; then
+        echo 0 > "$state"
+        exit 0
+      fi
+      n=$((n + 1))
+      echo "$n" > "$state"
+      echo "wld0 has no IPv4 address (check $n)"
+      case $((n % 6)) in
+        3)
+          echo "restarting wpa_supplicant and dhcpcd"
+          systemctl restart wpa_supplicant-wld0.service dhcpcd.service
+          ;;
+        0)
+          echo "reloading brcmfmac"
+          systemctl stop wpa_supplicant-wld0.service
+          modprobe -r brcmfmac_cyw brcmfmac || true
+          modprobe brcmfmac
+          sleep 5
+          systemctl restart wpa_supplicant-wld0.service dhcpcd.service
+          ;;
+      esac
+    '';
+  };
+  systemd.timers.wifi-watchdog = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      # A normal boot has an address within ~25s, so this restarts at ~80s.
+      OnBootSec = "40s";
+      OnUnitActiveSec = "20s";
+      AccuracySec = "1s"; # the 1min default would stretch these intervals
+    };
+  };
 
   zramSwap.enable = true;
   services.tailscale.enable = true;
