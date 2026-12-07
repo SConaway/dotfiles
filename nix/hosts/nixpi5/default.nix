@@ -170,6 +170,7 @@
     bluez
     raspberrypi-eeprom
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop
   ];
 
   # system.stateVersion = "23.11";
