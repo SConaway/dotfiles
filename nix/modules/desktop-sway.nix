@@ -7,14 +7,48 @@
 }:
 
 let
-  # swaybar status line: SoC temperature, load averages, clock.
+  # swaybar status line: display mode/refresh, SoC temperature, load averages, clock.
   statusLine = pkgs.writeShellScript "sway-status" ''
     while true; do
+      mode=$(${pkgs.sway}/bin/swaymsg -t get_outputs -r | ${pkgs.jq}/bin/jq -r '.[0].current_mode | "\(.width)x\(.height)@\(.refresh / 1000 | round)Hz"')
       read -r milli < /sys/class/thermal/thermal_zone0/temp
       read -r one five fifteen _ < /proc/loadavg
-      echo "$((milli / 1000))°C | load $one $five $fifteen | $(${pkgs.coreutils}/bin/date '+%a %b %-d %H:%M')"
+      echo "$mode | $((milli / 1000))°C | load $one $five $fifteen | $(${pkgs.coreutils}/bin/date '+%a %b %-d %H:%M')"
       ${pkgs.coreutils}/bin/sleep 20
     done
+  '';
+
+  # hyprlock (works on sway): a clock and password box, so it is obvious the
+  # session is locked rather than the display being off.
+  lockConf = pkgs.writeText "hyprlock.conf" ''
+    background {
+      monitor =
+      color = rgb(32, 32, 32)
+    }
+    label {
+      monitor =
+      text = $TIME
+      font_size = 90
+      position = 0, 120
+      halign = center
+      valign = center
+    }
+    input-field {
+      monitor =
+      size = 320, 52
+      position = 0, -40
+      halign = center
+      valign = center
+      fade_on_empty = false
+      placeholder_text = Password
+      fail_text = $PAMFAIL
+    }
+  '';
+  # hyprlock stays in the foreground, so detach it: `swayidle -w` would
+  # otherwise wait for the unlock and never power the display off.
+  lockCmd = pkgs.writeShellScript "sway-lock" ''
+    ${pkgs.hyprlock}/bin/hyprlock -c ${lockConf} --no-fade-in > /dev/null 2>&1 &
+    ${pkgs.coreutils}/bin/sleep 1
   '';
 in
 {
@@ -38,9 +72,9 @@ in
   environment.etc."sway/config.d/50-local.conf".text = ''
     bindsym --no-warn Mod4+Return exec alacritty
     bindsym --no-warn Mod4+d exec fuzzel
-    bindsym Mod4+Escape exec swaylock -f -c 000000
+    bindsym Mod4+Escape exec ${lockCmd}
     exec mako
-    exec swayidle -w timeout 240 'swaylock -f -c 000000' timeout 300 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' before-sleep 'swaylock -f -c 000000'
+    exec swayidle -w timeout 240 '${lockCmd}' timeout 300 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' before-sleep '${lockCmd}'
     exec ${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
     bar bar-0 {
       status_command ${statusLine}
@@ -61,6 +95,7 @@ in
     };
   };
   security.pam.services.swaylock = { };
+  security.pam.services.hyprlock = { };
 
   services.pipewire = {
     enable = true;
