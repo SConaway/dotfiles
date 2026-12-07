@@ -43,6 +43,7 @@
     ++ [
       pkgs.colmena
       pkgs.leaf-markdown-viewer
+      pkgs.uv
     ];
 
   # programs.nix-ld.enable = true;

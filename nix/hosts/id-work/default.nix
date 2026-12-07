@@ -35,6 +35,7 @@
     ++ [
       inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
       pkgs.leaf-markdown-viewer
+      pkgs.uv
     ];
 
   virtualisation.docker.enable = true;
