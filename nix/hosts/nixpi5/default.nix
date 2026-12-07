@@ -9,6 +9,7 @@
 {
   imports = [
     ../../modules/linux.nix
+    ../../modules/nvim.nix
     ../../modules/desktop-sway.nix
     ./sway.nix
     inputs.agenix.nixosModules.default
