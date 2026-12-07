@@ -167,12 +167,21 @@
     };
   };
 
+  # Rootless Docker: the daemon runs as a user service under steven, so
+  # containers never get root on the host. setSocketVariable exports
+  # DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock for login sessions.
+  virtualisation.docker.rootless = {
+    enable = true;
+    setSocketVariable = true;
+  };
+
   zramSwap.enable = true;
   services.tailscale.enable = true;
 
   environment.systemPackages = with pkgs; [
     bluez
     raspberrypi-eeprom
+    docker-compose
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop
   ];
