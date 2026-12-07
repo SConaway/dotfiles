@@ -3,6 +3,7 @@
   pkgs,
   lib,
   inputs,
+  config,
   ...
 }:
 
@@ -52,6 +53,17 @@ let
   '';
 in
 {
+  # Hosts can replace what runs to turn the displays back on after idle.
+  imports = [
+    {
+      options.desktop.sway.wakeCommand = lib.mkOption {
+        type = lib.types.str;
+        default = ''swaymsg "output * power on"'';
+        description = "swayidle resume command.";
+      };
+    }
+  ];
+
   programs.sway = {
     enable = true;
     wrapperFeatures.gtk = true;
@@ -74,7 +86,7 @@ in
     bindsym --no-warn Mod4+d exec fuzzel
     bindsym Mod4+Escape exec ${lockCmd}
     exec mako
-    exec swayidle -w timeout 240 '${lockCmd}' timeout 300 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' before-sleep '${lockCmd}'
+    exec swayidle -w timeout 240 '${lockCmd}' timeout 300 'swaymsg "output * power off"' resume '${config.desktop.sway.wakeCommand}' before-sleep '${lockCmd}'
     exec ${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
     bar bar-0 {
       status_command ${statusLine}

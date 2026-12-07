@@ -10,6 +10,7 @@
   imports = [
     ../../modules/linux.nix
     ../../modules/desktop-sway.nix
+    ./sway.nix
     inputs.agenix.nixosModules.default
   ];
 
