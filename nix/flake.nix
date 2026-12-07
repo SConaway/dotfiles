@@ -31,15 +31,11 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Intel Mac only: nixos-26.05 dropped x86_64-darwin, so 25.11 is the last
-    # release that still builds for it. Kept separate from the inputs above.
-    nixpkgs-intel.url = "github:NixOS/nixpkgs/nixos-25.11";
+    # Intel Mac only. 26.05 is the last release supporting x86_64-darwin, so this
+    # host stays on it, using the branch that is tested and cached for macOS.
+    nixpkgs-intel.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     darwin-intel = {
-      url = "github:lnl7/nix-darwin/nix-darwin-25.11";
-      inputs.nixpkgs.follows = "nixpkgs-intel";
-    };
-    home-manager-intel = {
-      url = "github:nix-community/home-manager/release-25.11";
+      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs-intel";
     };
     determinate = {
@@ -114,7 +110,7 @@
           ];
         };
 
-        # Old Intel Mac (x86_64-darwin), pinned to 25.11. Barebones: shared CLI
+        # Old Intel Mac (x86_64-darwin), pinned to 26.05. Barebones: shared CLI
         # packages + the steven home-manager profile (zsh/atuin/git/nvim).
         #   darwin-rebuild switch --flake .#intel-mac
         "intel-mac" = inputs.darwin-intel.lib.darwinSystem {
@@ -122,7 +118,7 @@
           specialArgs = { inherit inputs; };
           modules = [
             ./hosts/intel-mac/default.nix
-            inputs.home-manager-intel.darwinModules.home-manager
+            home-manager.darwinModules.home-manager
             (mkHmConfig "intel-mac")
           ];
         };

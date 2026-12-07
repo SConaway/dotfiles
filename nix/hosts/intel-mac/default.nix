@@ -26,7 +26,7 @@
 
   # AeroSpace and Ghostty configs are linked by home-manager (users/steven).
   environment.systemPackages = [
-    # 25.11 has 0.19.2, which can't parse the shared config (config-version 2).
+    # 26.05 has 0.20.3, which can't parse the shared config (config-version 2).
     (pkgs.aerospace.overrideAttrs rec {
       version = "0.21.3-Beta";
       src = pkgs.fetchzip {
