@@ -54,6 +54,12 @@
   # NixOS defaults this to true, which still exposes PAM password prompts.
   services.openssh.settings.KbdInteractiveAuthentication = false;
 
+  # Enable AppImage support
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
   # Allow passwordless sudo for wheel group (fixes deployment automation)
   security.sudo.wheelNeedsPassword = false;
 
