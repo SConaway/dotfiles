@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  hostname,
+  ...
+}:
 
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
@@ -26,10 +31,13 @@ in
     ".gitconfig.os".source = ../../modules/files/config/git/gitconfig-darwin;
   };
 
-  xdg.configFile = lib.mkIf isDarwin {
-    "aerospace/aerospace.toml".source = ../../modules/files/config/aerospace/aerospace.toml;
-    "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
-    "alacritty/alacritty.toml".source = ../../modules/files/config/alacritty/alacritty.toml;
-    "ghostty/config".source = ../../modules/files/config/ghostty/config;
-  };
+  xdg.configFile =
+    lib.optionalAttrs (isDarwin || hostname == "nixpi5") {
+      "alacritty/alacritty.toml".source = ../../modules/files/config/alacritty/alacritty.toml;
+    }
+    // lib.optionalAttrs isDarwin {
+      "aerospace/aerospace.toml".source = ../../modules/files/config/aerospace/aerospace.toml;
+      "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
+      "ghostty/config".source = ../../modules/files/config/ghostty/config;
+    };
 }

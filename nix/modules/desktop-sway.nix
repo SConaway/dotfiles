@@ -85,6 +85,7 @@ in
   };
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
+    nerd-fonts.meslo-lg # used by alacritty.toml
     noto-fonts
     noto-fonts-color-emoji
   ];
