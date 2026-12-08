@@ -87,8 +87,10 @@
     value = 1;
   };
 
-  # Gentler Pi 5 fan curve (stock: 50/60/67.5/75 C). Temps in millidegrees,
-  # speeds are PWM 0-255. The SoC starts throttling at 80 C.
+  # Pi 5 fan curve, starting at 60 C since it rarely idles below that. Temps in millidegrees, speeds are
+  # PWM 0-255; this fan needs at least 12 to start from stopped, 20 is about
+  # 700 RPM and 80 about 3800. The SoC starts throttling at 80 C.
+  # Keep the steps small: a big jump at the top makes the fan cycle under load.
   # Also the red power LED: the kernel leaves it off by default. A heartbeat
   # shows the kernel is alive (it stops if the kernel hangs) and speeds up with
   # load.
@@ -101,16 +103,16 @@
       {
         fan_temp0 = 60000;
         fan_temp0_hyst = 5000;
-        fan_temp0_speed = 60;
-        fan_temp1 = 67500;
+        fan_temp0_speed = 75;
+        fan_temp1 = 65000;
         fan_temp1_hyst = 5000;
         fan_temp1_speed = 100;
-        fan_temp2 = 72500;
+        fan_temp2 = 70000;
         fan_temp2_hyst = 5000;
-        fan_temp2_speed = 160;
-        fan_temp3 = 77500;
+        fan_temp2_speed = 130;
+        fan_temp3 = 75000;
         fan_temp3_hyst = 5000;
-        fan_temp3_speed = 250;
+        fan_temp3_speed = 175;
         pwr_led_trigger = "heartbeat";
       };
 
