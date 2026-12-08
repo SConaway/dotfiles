@@ -12,6 +12,13 @@ let
     done
   '';
 
+  # Replaces the stock swaynag exit prompt, which is full width and so comes out
+  # blank here (see below). "No" is first so a stray Enter stays logged in.
+  exitMenu = pkgs.writeShellScript "sway-exit-menu" ''
+    choice=$(printf 'No\nYes, exit sway\n' | ${pkgs.fuzzel}/bin/fuzzel --dmenu --lines 2 --prompt 'Exit sway? ')
+    [ "$choice" = 'Yes, exit sway' ] && swaymsg exit
+  '';
+
   # At 1.5x the 4K panel is 2560 wide and swaybar renders at 2x, but images over
   # 4096px come out black on this GPU. So the bar is capped at 2048 and centered,
   # and the wallpaper gets a bar-colored top strip (24 * 1.5 = 36px) to fill the
@@ -31,6 +38,7 @@ in
     # resolution. Note the Pi 5 GPU struggles here (WebRender drops frames).
     output "Acer Technologies VG270K V4 660900E7E8106" mode 3840x2160@60Hz scale 1.5
     output "Acer Technologies VG270K V4 660900E7E8106" bg ${wallpaper} fill
+    bindsym --no-warn Mod4+Shift+e exec ${exitMenu}
     bar bar-0 {
       height 24
       gaps 0 256 0 256
