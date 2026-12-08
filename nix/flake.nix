@@ -54,10 +54,9 @@
     # Deliberately no `inputs.nixpkgs.follows`: the prebuilt kernel/packages in
     # the cachix cache only match nixos-raspberrypi's own pinned nixpkgs.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
+    # No nixpkgs follows: it tracks unstable closely and breaks when ours lags
+    # (e.g. a missing rust_1_100), so let it use its own pin.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
