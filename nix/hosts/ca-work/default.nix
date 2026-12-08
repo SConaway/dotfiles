@@ -53,10 +53,6 @@
 
   networking.firewall.allowedTCPPorts = [ 8000 ];
 
-  # Disabled in original
-  system.autoUpgrade.enable = lib.mkForce false;
-  nix.gc.automatic = lib.mkForce false;
-
   virtualisation.docker = {
     enable = true;
   };

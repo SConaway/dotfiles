@@ -56,7 +56,4 @@
   environment.systemPackages = with pkgs; [
     leaf-markdown-viewer
   ];
-
-  system.autoUpgrade.enable = lib.mkForce false;
-  nix.gc.automatic = lib.mkForce false;
 }

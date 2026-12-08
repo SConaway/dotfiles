@@ -28,8 +28,4 @@
   users.users.steven.extraGroups = [ "docker" ];
 
   services.tailscale.enable = true;
-
-  # Disable for install...
-  system.autoUpgrade.enable = lib.mkForce false;
-  nix.gc.automatic = lib.mkForce false;
 }
