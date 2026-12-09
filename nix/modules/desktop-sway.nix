@@ -51,6 +51,32 @@ let
     ${pkgs.hyprlock}/bin/hyprlock -c ${lockConf} --no-fade-in > /dev/null 2>&1 &
     ${pkgs.coreutils}/bin/sleep 1
   '';
+
+  # slurp draws its full-screen overlay at the output's integer scale, which at
+  # 1.5x (so 2x) is over the Pi 5 GPU's 4096px limit. Patched to draw at 1x.
+  slurp1x = pkgs.slurp.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace main.c \
+        --replace-fail 'output->scale = scale;' '(void)output; (void)scale;'
+    '';
+  });
+
+  # Screenshot to ~/Pictures/Screenshots and the clipboard: a selected `region`,
+  # or else everything.
+  # wl-copy needs --type, or from a pipe it advertises the PNG as text.
+  screenshot = pkgs.writeShellScript "sway-screenshot" ''
+    dir=$HOME/Pictures/Screenshots
+    ${pkgs.coreutils}/bin/mkdir -p "$dir"
+    file=$dir/$(${pkgs.coreutils}/bin/date +%Y-%m-%d_%H-%M-%S).png
+    copy="${pkgs.wl-clipboard}/bin/wl-copy --type image/png"
+    if [ "$1" = region ]; then
+      area=$(${slurp1x}/bin/slurp) || exit 0 # Escape cancels
+      ${pkgs.grim}/bin/grim -g "$area" - | ${pkgs.coreutils}/bin/tee "$file" | $copy
+    else
+      ${pkgs.grim}/bin/grim - | ${pkgs.coreutils}/bin/tee "$file" | $copy
+    fi
+    ${pkgs.libnotify}/bin/notify-send -t 3000 "Screenshot saved" "$file"
+  '';
 in
 {
   # Hosts can replace what runs to turn the displays back on after idle.
@@ -85,6 +111,9 @@ in
     bindsym --no-warn Mod4+Return exec alacritty
     bindsym --no-warn Mod4+d exec fuzzel
     bindsym Mod4+Escape exec ${lockCmd}
+    # Mod4+s replaces the stock "layout stacking" binding.
+    bindsym --no-warn Mod4+s exec ${screenshot} region
+    bindsym Mod4+Shift+s exec ${screenshot} full
     exec mako
     exec swayidle -w timeout 240 '${lockCmd}' timeout 300 'swaymsg "output * power off"' resume '${config.desktop.sway.wakeCommand}' before-sleep '${lockCmd}'
     exec ${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
