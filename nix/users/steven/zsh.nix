@@ -19,7 +19,7 @@
       # Source zshrc (minus the atuin init which HM handles)
       ${builtins.readFile ../../../shell/zshrc}
 
-      ${lib.optionalString (pkgs ? zsh-patina) ''eval "$(zsh-patina activate)"''}
+      ${lib.optionalString (pkgs ? zsh-patina) ''eval "$(cd ~ && zsh-patina activate)"''}
 
       # zprof
     '';
