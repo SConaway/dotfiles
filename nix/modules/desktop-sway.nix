@@ -8,14 +8,18 @@
 }:
 
 let
-  # swaybar status line: display mode/refresh, SoC temperature, load averages, clock.
+  # swaybar status line: display mode/refresh and scale, SoC temperature, load
+  # averages, clock. Send it USR1 to redraw immediately.
   statusLine = pkgs.writeShellScript "sway-status" ''
+    trap : USR1
     while true; do
-      mode=$(${pkgs.sway}/bin/swaymsg -t get_outputs -r | ${pkgs.jq}/bin/jq -r '.[0].current_mode | "\(.width)x\(.height)@\(.refresh / 1000 | round)Hz"')
+      display=$(${pkgs.sway}/bin/swaymsg -t get_outputs -r | ${pkgs.jq}/bin/jq -r '.[0] | "\(.current_mode.width)x\(.current_mode.height)@\(.current_mode.refresh / 1000 | round)Hz \(.scale * 100 | round)%"')
       read -r milli < /sys/class/thermal/thermal_zone0/temp
       read -r one five fifteen _ < /proc/loadavg
-      echo "$mode | $((milli / 1000))°C | load $one $five $fifteen | $(${pkgs.coreutils}/bin/date '+%a %b %-d %H:%M')"
-      ${pkgs.coreutils}/bin/sleep 20
+      echo "$display | $((milli / 1000))°C | load $one $five $fifteen | $(${pkgs.coreutils}/bin/date '+%a %b %-d %H:%M')"
+      # In the background so that the signal interrupts the wait.
+      ${pkgs.coreutils}/bin/sleep 20 > /dev/null &
+      wait $!
     done
   '';
 

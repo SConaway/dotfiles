@@ -19,6 +19,17 @@ let
     [ "$choice" = 'Yes, exit sway' ] && swaymsg exit
   '';
 
+  # Switches between 100% and the configured 150%.
+  toggleScale = pkgs.writeShellScript "sway-toggle-scale" ''
+    if swaymsg -t get_outputs -r | ${pkgs.gnugrep}/bin/grep -q '"scale": 1\.0'; then
+      swaymsg output HDMI-A-1 scale 1.5
+    else
+      swaymsg output HDMI-A-1 scale 1
+    fi
+    # Redraw the bar's scale indicator now.
+    ${pkgs.procps}/bin/pkill -USR1 -f -- '-sway-status$'
+  '';
+
   # At 1.5x the 4K panel is 2560 wide and swaybar renders at 2x, but images over
   # 4096px come out black on this GPU. So the bar is capped at 2048 and centered,
   # and the wallpaper gets a bar-colored top strip (24 * 1.5 = 36px) to fill the
@@ -39,6 +50,7 @@ in
     output "Acer Technologies VG270K V4 660900E7E8106" mode 3840x2160@60Hz scale 1.5
     output "Acer Technologies VG270K V4 660900E7E8106" bg ${wallpaper} fill
     bindsym --no-warn Mod4+Shift+e exec ${exitMenu}
+    bindsym Mod4+z exec ${toggleScale}
     bar bar-0 {
       height 24
       gaps 0 256 0 256
