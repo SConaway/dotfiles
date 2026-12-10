@@ -122,6 +122,19 @@ in
     }
   '';
 
+  # KDE apps build their app list (Dolphin's "Open With" and file associations)
+  # from this menu, which normally comes with Plasma.
+  environment.etc."xdg/menus/applications.menu".text = ''
+    <!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+      "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+    <Menu>
+      <Name>Applications</Name>
+      <DefaultAppDirs/>
+      <DefaultDirectoryDirs/>
+      <Include><All/></Include>
+    </Menu>
+  '';
+
   # Terminal apps (Terminal=true, e.g. btop) need to know what to open in.
   environment.etc."xdg/fuzzel/fuzzel.ini".text = ''
     [main]
