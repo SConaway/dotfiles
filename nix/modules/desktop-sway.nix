@@ -146,12 +146,28 @@ in
   security.rtkit.enable = true;
   services.blueman.enable = true;
 
+  # Dolphin's Places > Devices panel uses Solid, which talks to udisks2
+  services.udisks2.enable = true;
+
   services.gnome.gnome-keyring.enable = true;
   xdg.portal = {
     enable = true;
     wlr.enable = true;
     extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
     config.sway."org.freedesktop.impl.portal.FileChooser" = "kde";
+  };
+
+  # Without Plasma there is no mimeapps.list, so say what opens what.
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "org.kde.dolphin.desktop";
+    "application/pdf" = "org.kde.okular.desktop";
+    "image/png" = "org.kde.gwenview.desktop";
+    "image/jpeg" = "org.kde.gwenview.desktop";
+    "text/plain" = "org.kde.kate.desktop";
+    "application/zip" = "org.kde.ark.desktop";
+    "text/html" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
   };
 
   qt = {
@@ -193,6 +209,10 @@ in
     ])
     ++ (with pkgs.kdePackages; [
       dolphin
+      kio-extras # smb://, mtp://, thumbnail infrastructure, trash/archive views
+      kio-admin # "Open as Administrator" (uses the polkit agent)
+      kdegraphics-thumbnailers # PDF, RAW previews
+      ffmpegthumbs # video previews
       kate
       okular
       gwenview
