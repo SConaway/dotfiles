@@ -184,6 +184,8 @@
 
   environment.systemPackages = with pkgs; [
     bluez
+    # From unstable: the pinned raspberrypi nixpkgs lags (2.3.2 vs 2.4.2).
+    inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.orca-slicer
     raspberrypi-eeprom
     docker-compose
     uv
