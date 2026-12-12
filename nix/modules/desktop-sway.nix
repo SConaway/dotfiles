@@ -145,11 +145,59 @@ in
     terminal=alacritty -e
   '';
 
-  services.greetd = {
+  # The text console on tty1 shows for a moment between the login screen and
+  # sway. Keep it blank: send the session's output to the journal (read it with
+  # `journalctl -t sway`), clear boot messages before the login screen starts,
+  # and keep routine kernel messages off it.
+  programs.sway.extraSessionCommands = ''
+    if [ "$(${pkgs.coreutils}/bin/tty)" = /dev/tty1 ]; then
+      exec > >(${pkgs.systemd}/bin/systemd-cat -t sway) 2>&1
+    fi
+  '';
+  systemd.services.greetd.preStart = ''
+    # Clear the screen and scrollback, and hide the cursor.
+    printf '\033[H\033[2J\033[3J\033[?25l' > /dev/tty1 || true
+  '';
+  boot.consoleLogLevel = 3;
+
+  # The login screen logs to that console too. This is the regreet module's own
+  # command, run through systemd-cat (read it with `journalctl -t greeter`).
+  services.greetd.settings.default_session.command = lib.concatStringsSep " " [
+    "${pkgs.systemd}/bin/systemd-cat -t greeter"
+    # ReGreet shows its window before applying its dark theme setting, which
+    # flashes light grey. This makes GTK dark from the first frame.
+    "${pkgs.coreutils}/bin/env GTK_THEME=Adwaita:dark"
+    "${pkgs.dbus}/bin/dbus-run-session"
+    "${lib.getExe pkgs.cage} ${lib.escapeShellArgs config.programs.regreet.cageArgs}"
+    "-- ${lib.getExe config.programs.regreet.package}"
+  ];
+
+  # Graphical login screen. Runs on greetd, inside its own compositor (cage),
+  # so none of the sway output settings apply to it.
+  programs.regreet = {
     enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd sway";
-      user = "greeter";
+    # With several monitors, show it on one rather than stretched across all.
+    cageArgs = [
+      "-s"
+      "-d"
+      "-m"
+      "last"
+    ];
+    # cage draws at 1x, so size text up for a 4K panel.
+    font.size = 28;
+    # The frame around the error banner draws as a stray line above the Reboot
+    # button when there is no error. The other frames have class "background".
+    extraCss = ''
+      frame:not(.background) {
+        border: none;
+      }
+    '';
+    settings = {
+      GTK.application_prefer_dark_theme = true;
+      background = {
+        path = "${pkgs.sway-unwrapped}/share/backgrounds/sway/Sway_Wallpaper_Blue_1920x1080.png";
+        fit = "Cover";
+      };
     };
   };
   security.pam.services.swaylock = { };
