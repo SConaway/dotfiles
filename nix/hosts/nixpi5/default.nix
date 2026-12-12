@@ -11,6 +11,7 @@
     ../../modules/linux.nix
     ../../modules/nvim.nix
     ../../modules/desktop-sway.nix
+    ../../modules/bootvine.nix
     ./sway.nix
     inputs.agenix.nixosModules.default
   ];

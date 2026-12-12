@@ -57,6 +57,12 @@
     # No nixpkgs follows: it tracks unstable closely and breaks when ours lags
     # (e.g. a missing rust_1_100), so let it use its own pin.
     llm-agents.url = "github:numtide/llm-agents.nix";
+    # Boot progress screen (nixpi5). Source only: its NixOS module builds it
+    # with the host's own nixpkgs, so none of its flake inputs come along.
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      flake = false;
+    };
   };
 
   outputs =

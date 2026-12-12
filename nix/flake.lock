@@ -53,6 +53,22 @@
         "type": "github"
       }
     },
+    "bootvine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797016715,
+        "narHash": "sha256-dD7OrIKohcZRRXOFkHpjH0sScUyzXPT+4DCqtXldBRE=",
+        "ref": "refs/heads/main",
+        "rev": "b35dd1b4ecfb2b2939098bb08e14168b333fc997",
+        "revCount": 221,
+        "type": "git",
+        "url": "https://codeberg.org/wvhulle/bootvine"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/wvhulle/bootvine"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -580,6 +596,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "bootvine": "bootvine",
         "colmena": "colmena",
         "darwin": "darwin",
         "darwin-intel": "darwin-intel",
