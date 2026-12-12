@@ -44,6 +44,49 @@ in
 {
   desktop.sway.wakeCommand = "${wakeDisplay}";
 
+  # Firefox and Alacritty segfaulted when the display scale changed. A window
+  # larger than the GPU's 4096px texture limit fails to allocate, and Mesa's
+  # Wayland EGL code then keeps an empty back buffer and dereferences it. The
+  # patch clears it so the failure is a plain EGL_BAD_ALLOC. Still present in
+  # Mesa 26.3.1, so drop this once an upstream fix lands.
+  #
+  # Mesa is compiled here, so build only what a Pi 5 uses: v3d (3D) and vc4
+  # (display), llvmpipe as the software fallback, and v3dv for Vulkan. The stock
+  # package builds about twenty other GPU drivers.
+  hardware.graphics.package =
+    (pkgs.mesa.override {
+      galliumDrivers = [
+        "v3d"
+        "vc4"
+        "llvmpipe"
+      ];
+      vulkanDrivers = [ "broadcom" ];
+    }).overrideAttrs
+      (old: {
+        patches = (old.patches or [ ]) ++ [ ./patches/mesa-wayland-failed-back-buffer.patch ];
+        # The package moves files from drivers we no longer build into their own
+        # outputs. Nix fails the build if an output ends up missing, and an empty
+        # directory is pruned before the build ends, so leave a file in any that
+        # came out empty. This package uses structured attributes, so `outputs`
+        # is an associative array of name -> path, not a word list.
+        postFixup = (old.postFixup or "") + ''
+          for o in "''${!outputs[@]}"; do
+            [ "$o" = debug ] && continue
+            path="''${outputs[$o]}"
+            mkdir -p "$path"
+            [ -n "$(ls -A "$path")" ] || echo "empty: nothing for this output is built on this host" > "$path/README"
+          done
+        '';
+        # Features that need a driver we no longer build fail meson's configure
+        # step. A later -D wins over the package's own.
+        mesonFlags = (old.mesonFlags or [ ]) ++ [
+          "-Dgallium-va=disabled"
+          "-Dteflon=false"
+          "-Dintel-rt=disabled"
+          "-Dtools="
+        ];
+      });
+
   environment.etc."sway/config.d/60-nixpi5.conf".text = ''
     # Run this 4K panel (matched by make/model/serial, not by port) at its native
     # resolution. Note the Pi 5 GPU struggles here (WebRender drops frames).

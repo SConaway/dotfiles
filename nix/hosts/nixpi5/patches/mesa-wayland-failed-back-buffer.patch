@@ -1,0 +1,24 @@
+egl/wayland: forget the back buffer when its allocation fails
+
+get_back_bo() picks a free slot as dri2_surf->back before creating its image.
+If creating the image fails (for example a window larger than the GPU's maximum
+texture size) it returns an error but leaves back set with a NULL dri_image.
+update_buffers_if_needed() treats a non-NULL back as ready, so the next
+getBuffers() hands a NULL image to the driver, and eglSwapBuffers() passes it
+to dri2_query_image(). Both segfault.
+
+Clear back on failure so the next call retries the allocation.
+
+--- a/src/egl/drivers/dri2/platform_wayland.c
++++ b/src/egl/drivers/dri2/platform_wayland.c
+@@ -1527,6 +1527,10 @@
+    }
+ 
+    if (get_back_bo(dri2_surf, flow) < 0) {
++      /* get_back_bo may have picked a slot before failing to fill it. Callers
++       * treat a non-NULL back as ready to use, so forget it and retry later.
++       */
++      dri2_surf->back = NULL;
+       _eglError(EGL_BAD_ALLOC, "failed to allocate color buffer");
+       return -1;
+    }
