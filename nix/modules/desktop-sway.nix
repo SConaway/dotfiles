@@ -18,7 +18,7 @@ let
       read -r one five fifteen _ < /proc/loadavg
       echo "$display | $((milli / 1000))°C | load $one $five $fifteen | $(${pkgs.coreutils}/bin/date '+%a %b %-d %H:%M')"
       # In the background so that the signal interrupts the wait.
-      ${pkgs.coreutils}/bin/sleep 20 > /dev/null &
+      ${pkgs.coreutils}/bin/sleep 5 > /dev/null &
       wait $!
     done
   '';
