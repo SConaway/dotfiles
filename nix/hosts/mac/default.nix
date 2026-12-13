@@ -198,6 +198,7 @@
     "musescore"
     "notion"
     "openmtp"
+    "orcaslicer"
     "qlmarkdown"
     "quicklook-video"
     "raspberry-pi-imager"
