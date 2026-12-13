@@ -104,13 +104,16 @@
   # time.timeZone = "America/Los_Angeles";
 
   # User Configuration
-  users.knownUsers = [ "steven" ];
+  # Not in users.knownUsers: that's for accounts nix-darwin creates and deletes,
+  # and its docs say not to add the admin user. macOS setup creates this one.
   users.users.steven = {
     name = "steven";
     home = "/Users/steven";
-    uid = 501;
   };
   system.primaryUser = "steven";
+
+  # A fresh macOS may already have dotfiles; rename them instead of failing.
+  home-manager.backupFileExtension = "backup";
 
   # System Defaults
   system.defaults = {
@@ -149,11 +152,19 @@
   homebrew.onActivation.upgrade = true;
   homebrew.enableZshIntegration = true;
   homebrew.enableBashIntegration = true;
-  homebrew.taps = [
-    "antoniorodr/memo"
-    "mediosz/tap"
-    "steipete/tap"
-  ];
+  # Homebrew refuses to load from third-party taps unless they're trusted.
+  homebrew.taps =
+    map
+      (name: {
+        inherit name;
+        trusted = true;
+      })
+      [
+        "antoniorodr/memo"
+        "espressif/eim"
+        # "mediosz/tap" # swipeaerospace
+        "steipete/tap"
+      ];
   homebrew.brews = [
     "bear" # doesn't work from `nix`
     "mas" # here for homebrew.masApps
@@ -168,7 +179,7 @@
     "anki"
     "antigravity-cli"
     "arduino-ide"
-    "balenaetcher"
+    "etcher" # balenaEtcher
     "bambu-studio"
     "betterdisplay"
     "calibre"
@@ -182,7 +193,7 @@
     "imazing"
     "lm-studio"
     "logitech-g-hub"
-    "mediosz/tap/swipeaerospace"
+    # "mediosz/tap/swipeaerospace"
     "minecraft"
     "musescore"
     "notion"
@@ -233,6 +244,7 @@
       google-chrome
       iina
       iterm2
+      jankyborders # `borders`, started by aerospace.toml
       keka
       leaf-markdown-viewer
       melonds

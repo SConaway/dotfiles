@@ -37,7 +37,7 @@ in
     }
     // lib.optionalAttrs isDarwin {
       "aerospace/aerospace.toml".source = ../../modules/files/config/aerospace/aerospace.toml;
-      "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
+      # "aerospace-swipe/config.json".source = ../../modules/files/config/aerospace-swipe/config.json;
       "ghostty/config".source = ../../modules/files/config/ghostty/config;
     };
 }

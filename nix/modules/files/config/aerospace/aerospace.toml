@@ -15,17 +15,19 @@ after-login-command = []
 # 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-    'exec-and-forget borders active_color=0xffe1e3e4 width=4 hidpi=on blacklist="zen"'
+    # Full path: AeroSpace's PATH doesn't include the Nix profile.
+    'exec-and-forget /run/current-system/sw/bin/borders active_color=0xffe1e3e4 width=4 hidpi=on blacklist="zen"'
 ]
 
-# Notify Sketchybar about workspace change
-# Also appends to a rolling log so aerospace_snapshot can show what triggered a switch
+# Notify Sketchybar about workspace change (disabled, along with on-focus-changed)
+#   sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE
+# Appends to a rolling log so aerospace_snapshot can show what triggered a switch
 exec-on-workspace-change = ['/bin/bash', '-c',
-    'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE; f=$HOME/aerospace-snapshots/events.log; mkdir -p "${f%/*}"; echo "$(date +%T) ws $AEROSPACE_PREV_WORKSPACE -> $AEROSPACE_FOCUSED_WORKSPACE front=$(/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)" | head -1)" >> "$f"; tail -n 300 "$f" > "$f.tmp" && mv "$f.tmp" "$f"'
+    'f=$HOME/aerospace-snapshots/events.log; mkdir -p "${f%/*}"; echo "$(date +%T) ws $AEROSPACE_PREV_WORKSPACE -> $AEROSPACE_FOCUSED_WORKSPACE front=$(/usr/bin/lsappinfo info -only name "$(/usr/bin/lsappinfo front)" | head -1)" >> "$f"; tail -n 300 "$f" > "$f.tmp" && mv "$f.tmp" "$f"'
 ]
-on-focus-changed = [
-    'exec-and-forget sketchybar --trigger space_windows_change'
-]
+# on-focus-changed = [
+#     'exec-and-forget sketchybar --trigger space_windows_change'
+# ]
 
 # Start AeroSpace at login
 start-at-login = true

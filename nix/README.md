@@ -18,6 +18,29 @@ To apply changes to the local Mac:
 darwin-rebuild switch --flake .#mac
 ```
 
+### Reinstalling the Mac
+
+After installing macOS:
+
+1. Name the account `steven`, and sign in to the App Store (for `homebrew.masApps`).
+2. `xcode-select --install`
+3. Restore `~/.ssh` (`chmod 600 ~/.ssh/id_ed25519`).
+4. Install [Homebrew](https://brew.sh). nix-darwin doesn't install it, and only skips the casks if it's missing.
+5. Install Determinate Nix with its [macOS package](https://install.determinate.systems/determinate-pkg/stable/Universal).
+6. Clone this repo to `~/dotfiles`, then from `~/dotfiles/nix` run the first switch:
+    ```bash
+    sudo nix run github:lnl7/nix-darwin#darwin-rebuild -- switch --flake .#mac
+    ```
+    If it stops on unexpected files in `/etc`, rename each to `<name>.before-nix-darwin` and rerun. The `id-attic` cache is unreachable until Tailscale is signed in, so expect source builds (or sign in and switch again).
+7. Link the configs that live outside Nix:
+    ```bash
+    mkdir -p ~/.config ~/.claude/skills
+    ln -s ~/dotfiles/nvim ~/.config/nvim
+    ln -s ~/dotfiles/claude/statusline.sh ~/.claude/statusline.sh
+    ln -s ~/dotfiles/claude/skills/desktop-statusline ~/.claude/skills/desktop-statusline
+    ```
+8. Restore the Atuin key with `atuin login`, then `atuin sync`. Install Claude Code.
+
 ### Linux Servers (NixOS)
 This project uses **Colmena** for remote deployment.
 
