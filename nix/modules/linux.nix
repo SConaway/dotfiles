@@ -33,6 +33,9 @@
 
   programs.zsh.enable = true;
 
+  # Run generic Linux binaries, such as the tools Mason installs for nvim.
+  programs.nix-ld.enable = true;
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.steven = {
     isNormalUser = true;
