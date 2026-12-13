@@ -24,6 +24,7 @@
     fzf
     gh
     git
+    git-lfs # the lfs filter in gitconfig is `required`
     glow # terminal .md renderer
     go
     iftop
