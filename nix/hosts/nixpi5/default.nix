@@ -55,6 +55,9 @@
     grub.enable = lib.mkForce false;
   };
 
+  # The SD card is small: keep fewer old generations than modules/linux.nix does.
+  nix.gc.options = lib.mkForce "--delete-older-than 1d";
+
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXPI_ROOT";
     fsType = "ext4";
