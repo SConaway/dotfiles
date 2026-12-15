@@ -18,8 +18,6 @@
       neovim
       nixd
       nodejs
-      python3
-      python3Packages.pip
       ripgrep
       rustc
       statix

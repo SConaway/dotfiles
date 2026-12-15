@@ -34,9 +34,7 @@
     nixfmt
     nixfmt-tree
     nodejs
-    python3
-    python313Packages.pip
-    python313Packages.pygments
+    (python3.withPackages (ps: with ps; [ pip pygments ]))
     ripgrep
     rsync
     tcpdump
