@@ -184,6 +184,7 @@
     "betterdisplay"
     "calibre"
     "claude"
+    "claude-code"
     "discord"
     "docker-desktop"
     "emojipedia"
