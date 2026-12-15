@@ -1,5 +1,6 @@
 # Window
-window-decoration = false
+window-decoration = auto
+macos-titlebar-style = hidden
 background-opacity = 0.9
 window-padding-x = 10
 window-padding-y = 10

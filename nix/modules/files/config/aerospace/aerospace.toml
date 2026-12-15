@@ -16,7 +16,7 @@ after-login-command = []
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
     # Full path: AeroSpace's PATH doesn't include the Nix profile.
-    'exec-and-forget /run/current-system/sw/bin/borders active_color=0xffe1e3e4 width=4 hidpi=on blacklist="zen"'
+    'exec-and-forget /run/current-system/sw/bin/borders active_color=0xffe1e3e4 width=4 hidpi=on blacklist="zen,ghostty"'
 ]
 
 # Notify Sketchybar about workspace change (disabled, along with on-focus-changed)
