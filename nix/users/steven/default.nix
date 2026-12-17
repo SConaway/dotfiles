@@ -26,9 +26,11 @@ in
   home.file = {
     ".gitconfig".source = ../../modules/files/config/git/gitconfig;
     ".gitignore_global".source = ../../modules/files/config/git/gitignore_global;
-  }
-  // lib.optionalAttrs isDarwin {
-    ".gitconfig.os".source = ../../modules/files/config/git/gitconfig-darwin;
+    ".gitconfig.os".source =
+      if isDarwin then
+        ../../modules/files/config/git/gitconfig-darwin
+      else
+        ../../modules/files/config/git/gitconfig-linux;
   };
 
   xdg.configFile =
