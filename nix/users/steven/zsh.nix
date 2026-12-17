@@ -12,7 +12,6 @@
     initContent = ''
       # zmodload zsh/zprof
       # Powerlevel10k
-      export ZSH=${pkgs.oh-my-zsh}/share/oh-my-zsh
       source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       source ${../../../shell/p10k.zsh}
 
