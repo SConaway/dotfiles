@@ -16,9 +16,6 @@ export MENUCONFIG_STYLE="default"
 #   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 # fi
 
-# load p10k from brew
-ZSH_THEME=""
-
 HYPHEN_INSENSITIVE="true"
 
 # disabled: turns off line-wrap during completion, and a Ctrl-C there leaves it off
@@ -29,114 +26,72 @@ export CORRECT_IGNORE='(ci|cu|.wrangler)'
 
 ZSH_COMPDUMP="$ZSH_CACHE_DIR/.zcompdump-${SHORT_HOST}-${ZSH_VERSION}"
 
-# Uncomment one of the following lines to change the auto-update behavior
-zstyle ':omz:update' mode auto      # update automatically without asking
-
-# Uncomment the following line to change how often to auto-update (in days).
-zstyle ':omz:update' frequency 1
-
 DEFAULT_USER="steven"
 
-plugins=(
-  # bgnotify
-  colored-man-pages
-  command-not-found
-  common-aliases
-  cp
-  docker
-  docker-compose
-  extract
-  gh
-  git
-  gitfast
-  gitignore
-  httpie
-  # iterm2
-  macos
-  man
-  npm
-  pip
-  poetry
-  python
-  # safe-paste
-  sudo
-  vscode
-  wd
-  yarn
-)
-
-# function bgnotify_formatted {
-#   ## $1=exit_status, $2=command, $3=elapsed_time
-#
-#   # if command = "gg" or if it contains vim, then don't show notification
-#   if [[ $2 == "gg" ]] || [[ $2 == *"vim"* ]]; then
-#     return
-#   fi
-#
-#   # Humanly readable elapsed time
-#   local elapsed="$(( $3 % 60 ))s"
-#   (( $3 < 60 ))   || elapsed="$((( $3 % 3600) / 60 ))m $elapsed"
-#   (( $3 < 3600 )) || elapsed="$((  $3 / 3600 ))h $elapsed"
-#
-#   [ $1 -eq 0 ] && title="Success!" || title="Nope..."
-#   # [ $1 -eq 0 ] && icon="$HOME/icons/success.png" || icon="$HOME/icons/fail.png"
-#   bgnotify "$title - took ${elapsed}" "$2" # "$icon"
-# }
-#
-# zstyle ':completion:*:*:docker:*' option-stacking yes
-# zstyle ':completion:*:*:docker-*:*' option-stacking yes
-
-# zstyle :omz:plugins:iterm2 shell-integration yes
-# test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell_integration.zsh"
+# plugins=(
+#   docker
+#   docker-compose
+#   extract
+#   gh
+#   git
+#   gitfast
+#   gitignore
+#   httpie
+#   macos
+#   man
+#   npm
+#   pip
+#   poetry
+#   python
+#   sudo
+#   vscode
+#   wd
+#   yarn
+# )
 
 setopt correct
 unsetopt nomatch
 
-source "$ZSH/oh-my-zsh.sh"
+## Aliases!
+# global aliases
+alias -g T='| tail'
+alias -g G='| grep'
+alias -g L="| bat"
+alias -g B="| bat"
 
-# common-aliases leaks its loop variable
-unset ft
-
-# # Run bgnotify's slow parts (lsappinfo, terminal-notifier) async so precmd never blocks.
-# # We capture exit_status/elapsed/lastcmd in the foreground, then hand off.
-# function bgnotify_end {
-#   local exit_status=$?
-#   local elapsed=$(( EPOCHSECONDS - bgnotify_timestamp ))
-#   bgnotify_timestamp=0
-#   [[ $elapsed -ge $bgnotify_threshold ]] || return 0
-#   local _cmd="$bgnotify_lastcmd"
-#   (
-#     [[ $(bgnotify_appid) != "$bgnotify_termid" ]] || exit 0
-#     bgnotify_formatted "$exit_status" "$_cmd" "$elapsed"
-#   ) &|
-# }
-
+# files
+alias ..="cd .."
 command -v eza >/dev/null && alias ls=eza
 alias l="ls -lhF"
-alias la="ls -lAhF"
+alias ll="ls -lAhF"
+alias la="ls -A"
+alias dud='du -d 1 -h'
+alias duf='du -sh *'
+alias rsc="rsync -rlpEogtSzhP"
+alias ncdu="ncdu --color dark -t 4"
+
+# python
 alias python=python3
 alias pip=pip3
+
+# Nix
+# https://discourse.nixos.org/t/using-nix-develop-opens-bash-instead-of-zsh/25075/5
+alias nd='nix develop -c zsh'
+alias nfu='nix flake update'
+
+# git
 alias gcl1="git clone --depth=1"
 alias glr="git pull --rebase"
 alias gg="lazygit"
-alias lgit="lazygit"
-alias prcheck="gh pr checkout"
-alias myip="curl ipv4.icanhazip.com"
-alias rsc="rsync -rlpEogtSzhP"
-unalias rm
-# alias rm="rm"
-alias vim="nvim"
-alias cwd="pwd"
-alias cl="clear;clear"
-alias ncdu="ncdu --color dark -t 4"
-alias yu="yarn upgrade"
-# https://discourse.nixos.org/t/using-nix-develop-opens-bash-instead-of-zsh/25075/5
-alias nnn="PAGER='bat --paging=always' nnn -e"
-alias glow="glow -p"
+
+# ai
 alias oc='opencode'
-alias nd='nix develop -c zsh'
-alias nfu='nix flake update'
 alias cc='claude'
+
+# other...
+alias myip="curl ipv4.icanhazip.com"
+alias cl="clear;clear"
+alias glow="glow -p"
 
 zmodload zsh/parameter 2>/dev/null
 
@@ -179,8 +134,8 @@ function rebuild() {
 
 alias re=rebuild
 
-
 # curl -sSL https://raw.githubusercontent.com/alacritty/alacritty/master/extra/alacritty.info | tic -x -
+
 h=()
 if [[ -r ~/.ssh/config ]]; then
   h=($h ${${${(@M)${(f)"$(cat ~/.ssh/config)"}:#Host *}#Host }:#*[*?]*})
