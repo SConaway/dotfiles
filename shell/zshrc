@@ -148,7 +148,7 @@ if [[ -r ~/.ssh/config ]]; then
 fi
 if [[ $#h -gt 0 ]]; then
   zstyle ':completion:*:ssh:*' hosts $h
-  zstyle ':completion:*:slogin:*' hosts $h
+  # zstyle ':completion:*:slogin:*' hosts $h
 fi
 function gac() {
     git add --all
@@ -204,3 +204,14 @@ fi
 [[ -f "$_zellij_comp" ]] && . "$_zellij_comp"
 
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# Completions!!
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' menu select                   # arrow-key menu
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*'   # case-insensitive, partial words
+zstyle ':completion:*' group-name ''                 # group results by type
+zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
