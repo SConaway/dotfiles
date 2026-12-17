@@ -50,7 +50,10 @@ DEFAULT_USER="steven"
 # )
 
 setopt correct
-unsetopt nomatch
+# unsetopt nomatch
+setopt auto_cd
+setopt auto_pushd
+setopt pushd_ignore_dups
 
 ## Aliases!
 # global aliases
@@ -60,7 +63,10 @@ alias -g L="| bat"
 alias -g B="| bat"
 
 # files
-alias ..="cd .."
+# .. -> cd .. with auto_cd
+alias ...="../.."
+alias ....="../../.."
+alias .....="../../../.."
 command -v eza >/dev/null && alias ls=eza
 alias l="ls -lhF"
 alias ll="ls -lAhF"
