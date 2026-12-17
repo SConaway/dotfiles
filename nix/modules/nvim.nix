@@ -25,5 +25,5 @@
       # tree-sitter-grammars
     ]
     # nvim-treesitter compiles parsers. macOS already has clang from Xcode.
-    ++ lib.optional stdenv.isLinux gcc;
+    ++ lib.optional stdenv.hostPlatform.isLinux gcc;
 }
