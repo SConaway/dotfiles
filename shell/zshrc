@@ -43,7 +43,6 @@ DEFAULT_USER="steven"
 #   pip
 #   poetry
 #   python
-#   sudo
 #   vscode
 #   wd
 #   yarn
@@ -109,10 +108,38 @@ rerun-last-command() {
   LBUFFER="${history[$((HISTCMD-1))]}"
   zle && zle redisplay
 }
-
 zle -N rerun-last-command
 bindkey '^[^[^[' rerun-last-command
 bindkey '^[^[^[^[' rerun-last-command
+
+toggle-sudo() {
+  # empty prompt: start from the last command
+  [[ -z $BUFFER ]] && LBUFFER="${history[$((HISTCMD-1))]}"
+  [[ -z $BUFFER ]] && return
+
+  # remember the cursor's distance from the end of the line
+  local from_end=$(( $#BUFFER - CURSOR ))
+  local editor=${SUDO_EDITOR:-${VISUAL:-$EDITOR}}
+
+  if [[ $BUFFER == 'sudo -e '* ]]; then
+    BUFFER="${editor:-vi} ${BUFFER#sudo -e }"
+  elif [[ $BUFFER == 'sudo '* ]]; then
+    BUFFER=${BUFFER#sudo }
+  elif [[ -n $editor && $BUFFER == "$editor "* ]]; then
+    BUFFER="sudo -e ${BUFFER#"$editor "}"
+  else
+    BUFFER="sudo $BUFFER"
+  fi
+
+  CURSOR=$(( $#BUFFER - from_end ))
+}
+zle -N toggle-sudo
+bindkey '^[^[' toggle-sudo
+# bindkey -M emacs '^[^[' toggle-sudo
+# bindkey -M viins '^[^[' toggle-sudo
+# bindkey -M vicmd '^[^[' toggle-sudo
+
+# alt-left/right jump word
 bindkey "^[[1;3C" forward-word
 bindkey "^[[1;3D" backward-word
 
@@ -121,8 +148,13 @@ insert-newline() {
 }
 zle -N insert-newline
 bindkey '^[[27;2;13~' insert-newline # shift-enter
-bindkey '^[[27;3;13~' insert-newline # option-enter (inferred from xterm modifier codes; verify with `cat -v`)
-bindkey '^[^M' insert-newline # option-enter (ESC + CR, macOS "meta sends escape" convention; confirmed via `cat -v`)
+bindkey '^[[27;3;13~' insert-newline # option-enter
+bindkey '^[^M' insert-newline # option-enter (macOS "meta sends escape")
+
+# ^x^e -> open in editor
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^x^e' edit-command-line
 
 function rebuild() {
   local oldpwd="$PWD"
