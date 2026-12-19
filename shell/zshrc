@@ -85,9 +85,18 @@ alias nd='nix develop -c zsh'
 alias nfu='nix flake update'
 
 # git
+alias gcl="git clone"
 alias gcl1="git clone --depth=1"
 alias glr="git pull --rebase"
 alias gg="lazygit"
+alias gd="git diff"
+alias gp="git push"
+alias gpf="git push --force-with-lease"
+alias gl="git pull"
+alias glr="git pull --rebase"
+alias gff="git pull --ff-only"
+alias glg="git log"
+alias glog="git log --oneline"
 
 # ai
 alias oc='opencode'
@@ -96,7 +105,7 @@ alias cc='claude'
 # other...
 alias myip="curl ipv4.icanhazip.com"
 alias cl="clear;clear"
-alias glow="glow -p"
+alias glow="glow"
 
 zmodload zsh/parameter 2>/dev/null
 
