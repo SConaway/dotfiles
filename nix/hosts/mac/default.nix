@@ -226,6 +226,9 @@
     "Xcode" = 497799835;
     "Infuse" = 1136220934;
     "iMovie" = 408981434;
+    "Keynote" = 361285480;
+    "Numbers" = 361304891;
+    "Pages" = 361309726;
   };
 
   # Used for backwards compatibility, please read the changelog before changing.
@@ -272,6 +275,7 @@
     ++ (with inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}; [
       # claude-code
       copilot-cli
+      opencode
     ])
     ++ [
       inputs.colmena.packages.${pkgs.stdenv.hostPlatform.system}.colmena
@@ -279,6 +283,7 @@
 
   fonts.packages = [
     pkgs.nerd-fonts.meslo-lg
+    pkgs.inter
   ];
 
   # set environment variables
