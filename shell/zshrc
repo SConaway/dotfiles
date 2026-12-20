@@ -22,8 +22,6 @@ export MENUCONFIG_STYLE="default"
 # ENABLE_CORRECTION=true
 # export CORRECT_IGNORE='(ci|cu|.wrangler)'
 
-# ZSH_COMPDUMP="$ZSH_CACHE_DIR/.zcompdump-${SHORT_HOST}-${ZSH_VERSION}"
-
 # DEFAULT_USER="steven"
 
 # plugins=(
@@ -236,21 +234,55 @@ function zpipe () {
   fi
 }
 
-_zellij_comp="${XDG_CACHE_HOME:-$HOME/.cache}/zellij_comp.zsh"
-if [[ ! -f "$_zellij_comp" ]] || [[ "$(command -v zellij)" -nt "$_zellij_comp" ]]; then
-  zellij setup --generate-completion zsh | sed -Ee 's/^(_(zellij) ).*/compdef \1\2/' >| "$_zellij_comp" 2>/dev/null
-fi
-[[ -f "$_zellij_comp" ]] && . "$_zellij_comp"
 
-[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+# Directory for the completion dump and caches. Use $XDG_CACHE_HOME if set,
+# otherwise ~/.cache, plus /zsh.
+_zc="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
 # Completions!!
-autoload -Uz compinit
-compinit
+# only load and set compinit if not done yet...
+[[ -d $_zc ]] || mkdir -p "$_zc"
+# `compdef` is defined by compinit. $+functions[compdef] is 1 if that function
+# exists and 0 if not. So this means: only run compinit if nothing has
+# already run it. At home, nix-darwin's /etc/zshrc has usually done it already.
+if (( ! $+functions[compdef] )); then
+  autoload -Uz compinit   # load compinit lazily (-U no alias expansion, -z zsh-style)
+
+  # true if the dump exists AND is more than a day old.
+  # needs zsh -f -c '[[ -n /etc/hosts(#qN.) ]] && echo ok' to say ok
+  if [[ -n $_zc/zcompdump(#qN.mh+24) ]]; then
+    # Stale dump: full compinit. It scans fpath for new or changed completion
+    # functions, runs its security check, and rewrites the dump file (-d).
+    compinit -d "$_zc/zcompdump"
+  else
+    # Fresh dump (or none yet): compinit -C skips the scan and the security
+    # check and just reads the cached dump. This is the fast path
+    # taken on nearly every shell start.
+    compinit -C -d "$_zc/zcompdump"
+  fi
+fi
 zstyle ':completion:*' menu select                   # arrow-key menu
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*'   # case-insensitive, partial words
 zstyle ':completion:*' group-name ''                 # group results by type
 zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
+zstyle ':completion:*' cache-path "$_zc/zcompcache"
+
+# zellij
+if (( $+commands[zellij] )); then
+  _zellij_comp="$_zc/zellij_comp.zsh"
+  _zellij_bin="${commands[zellij]:A}"
+  # First line of the cache records which binary generated it. Don't use -nt:
+  # nix store files have a fixed mtime, so an upgrade would never look newer.
+  [[ -r $_zellij_comp ]] && IFS= read -r _zellij_hdr < "$_zellij_comp"
+  if [[ $_zellij_hdr != "# $_zellij_bin" ]]; then
+    _zellij_out="$(zellij setup --generate-completion zsh 2>/dev/null)" &&
+      print -r -- "# $_zellij_bin"$'\n'"$_zellij_out" |
+        sed -Ee 's/^(_(zellij) ).*/compdef \1\2/' >| "$_zellij_comp"
+  fi
+  [[ -s $_zellij_comp ]] && . "$_zellij_comp"
+  unset _zellij_comp _zellij_bin _zellij_hdr _zellij_out
+fi
+
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
