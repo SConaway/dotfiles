@@ -117,7 +117,7 @@
         fan_temp3 = 75000;
         fan_temp3_hyst = 5000;
         fan_temp3_speed = 175;
-        pwr_led_trigger = "heartbeat";
+        # pwr_led_trigger = "heartbeat";
       };
 
   # The brcmfmac firmware can wedge after the router reboots or deauths us
