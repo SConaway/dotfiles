@@ -29,24 +29,11 @@ CACHE_HOST = "id-attic"
 
 # Hosts that exist in the flake but aren't reliably up (e.g. usually powered off).
 # Edit this set to persistently skip them, or use --skip/--include for a one-off run.
-DISABLED_HOSTS: set[str] = {"nixpi5", "ca-meshview"}
+DISABLED_HOSTS: set[str] = {"ca-meshview"}
 
 CA_CONCURRENCY = 3
 ID_CONCURRENCY = 3
 UNGROUPED_CONCURRENCY = 0  # 0 = unlimited, per `colmena apply -p`
-
-# Harmless noise from colmena's ssh-ng builders-use-substitutes workaround
-# (colmena passes --builders-use-substitutes to `nix copy` to route around a
-# ssh-ng UX bug; the remote daemon rejects it as a restricted setting every
-# RPC, flooding output without affecting the deploy). Filter it out.
-SUPPRESSED_LINE_SUBSTRINGS = [
-    "ignoring the client-specified setting 'builders-use-substitutes'",
-]
-
-
-def _is_suppressed(line: str) -> bool:
-    return any(s in line for s in SUPPRESSED_LINE_SUBSTRINGS)
-
 
 def discover_tags() -> dict[str, list[str]]:
     result = subprocess.run(
@@ -91,19 +78,7 @@ def run_solo(label: str, cmd: list[str], dry_run: bool) -> int:
     print(f"[{label}] $ {' '.join(cmd)}", flush=True)
     if dry_run:
         return 0
-    proc = subprocess.Popen(
-        cmd,
-        cwd=REPO_ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
-    assert proc.stdout is not None
-    for line in proc.stdout:
-        if _is_suppressed(line):
-            continue
-        print(line, end="", flush=True)
-    return proc.wait()
+    return subprocess.run(cmd, cwd=REPO_ROOT).returncode
 
 
 async def run_group(label: str, cmd: list[str], dry_run: bool) -> int:
@@ -119,8 +94,6 @@ async def run_group(label: str, cmd: list[str], dry_run: bool) -> int:
     assert proc.stdout is not None
     async for raw in proc.stdout:
         line = raw.decode(errors="replace").rstrip()
-        if _is_suppressed(line):
-            continue
         print(f"[{label}] {line}", flush=True)
     return await proc.wait()
 
