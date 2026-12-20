@@ -9,6 +9,9 @@
   programs.zsh = {
     enable = true;
 
+    # handle these in my shell config itself
+    enableCompletion = false;
+
     initContent = ''
       # zmodload zsh/zprof
       # Powerlevel10k

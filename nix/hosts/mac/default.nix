@@ -292,4 +292,5 @@
     LC_ALL = "en_US.UTF-8";
   };
 
+  programs.zsh.enableGlobalCompInit = false;
 }
