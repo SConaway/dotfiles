@@ -140,13 +140,24 @@ toggle-sudo() {
 }
 zle -N toggle-sudo
 bindkey '^[^[' toggle-sudo
-# bindkey -M emacs '^[^[' toggle-sudo
-# bindkey -M viins '^[^[' toggle-sudo
-# bindkey -M vicmd '^[^[' toggle-sudo
 
 # alt-left/right jump word
 bindkey "^[[1;3C" forward-word
 bindkey "^[[1;3D" backward-word
+
+# home / end / delete
+# In bindkey strings, ^[ is the ESC character (what the terminal sends first),
+# so each line below is ESC followed by the rest of the sequence.
+# Home
+bindkey '^[[H'  beginning-of-line   # ESC [ H   - xterm-style Home
+bindkey '^[OH'  beginning-of-line   # ESC O H   - "application" cursor-key mode (SS3 form)
+bindkey '^[[1~' beginning-of-line   # ESC [ 1 ~ - VT220-style Home, sent by tmux, screen and the Linux console
+# End
+bindkey '^[[F'  end-of-line         # ESC [ F   - xterm-style End
+bindkey '^[OF'  end-of-line         # ESC O F   - application cursor-key mode
+bindkey '^[[4~' end-of-line         # ESC [ 4 ~ - VT220-style End (tmux, screen, Linux console)
+# Delete
+bindkey '^[[3~' delete-char         # ESC [ 3 ~ - forward Delete; fn-Backspace on a Mac keyboard sends this
 
 insert-newline() {
   LBUFFER+=$'\n'
@@ -159,7 +170,8 @@ bindkey '^[^M' insert-newline # option-enter (macOS "meta sends escape")
 # ^x^e -> open in editor
 autoload -Uz edit-command-line
 zle -N edit-command-line
-bindkey '^x^e' edit-command-line
+bindkey '^xe' edit-command-line # ^x, e -> edit
+bindkey '^x^e' edit-command-line # ^x, ^e -> edit
 
 function rebuild() {
   local oldpwd="$PWD"
