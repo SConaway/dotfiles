@@ -46,7 +46,7 @@
     yarn
     zellij
     zsh
-    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    (pkgs.callPackage "${inputs.agenix}/pkgs/agenix.nix" { })
     zsh-patina
   ];
 

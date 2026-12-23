@@ -13,7 +13,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     colmena = {
       url = "github:nix-community/colmena";
@@ -24,18 +24,23 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-unstable = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    # Intel Mac only. 26.05 is the last release supporting x86_64-darwin, so this
-    # host stays on it, using the branch that is tested and cached for macOS.
+    # 26.05 leftovers. It's the last release supporting x86_64-darwin, so the
+    # Intel Mac stays on it, using the branch that is tested and cached for macOS.
     nixpkgs-intel.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     darwin-intel = {
       url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel";
+    };
+    # Also used by nixpi5: nixos-raspberrypi's nixpkgs is still on 26.05.
+    home-manager-2605 = {
+      url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs-intel";
     };
     determinate = {
@@ -74,6 +79,8 @@
       darwin,
       home-manager,
       home-manager-unstable,
+      home-manager-2605,
+      nixpkgs-intel,
       agenix,
       disko,
       llm-agents,
@@ -88,7 +95,9 @@
         "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-      pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+      pkgs = forAllSystems (
+        system: (if system == "x86_64-darwin" then nixpkgs-intel else nixpkgs).legacyPackages.${system}
+      );
 
       sshKeys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHa5ZkCZmgH2SA1S1BolZMm7172xb0AlOzkG1iYYJ32R"
@@ -123,7 +132,7 @@
           specialArgs = { inherit inputs; };
           modules = [
             ./hosts/intel-mac/default.nix
-            home-manager.darwinModules.home-manager
+            home-manager-2605.darwinModules.home-manager
             (mkHmConfig "intel-mac")
           ];
         };
@@ -262,7 +271,7 @@
             nixos-raspberrypi.nixosModules.raspberry-pi-5.display-vc4
             nixos-raspberrypi.nixosModules.raspberry-pi-5.bluetooth
             ./hosts/nixpi5/default.nix
-            home-manager.nixosModules.home-manager
+            home-manager-2605.nixosModules.home-manager
             (mkHmConfig "nixpi5")
           ];
           deployment.targetHost = "nixpi5";
@@ -458,7 +467,8 @@
         default = pkgs.${system}.mkShell {
           buildInputs = [
             pkgs.${system}.colmena
-            agenix.packages.${system}.default
+            # Not agenix.packages: that's built from 26.11, which has no x86_64-darwin.
+            (pkgs.${system}.callPackage "${agenix}/pkgs/agenix.nix" { })
           ];
         };
       });
