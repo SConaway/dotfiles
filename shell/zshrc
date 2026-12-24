@@ -16,11 +16,7 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
-# disabled: turns off line-wrap during completion, and a Ctrl-C there leaves it off
-# COMPLETION_WAITING_DOTS=true
 # DISABLE_MAGIC_FUNCTIONS=true
-# ENABLE_CORRECTION=true
-# export CORRECT_IGNORE='(ci|cu|.wrangler)'
 
 # DEFAULT_USER="steven"
 
@@ -48,6 +44,7 @@ setopt correct
 # unsetopt nomatch
 setopt auto_cd
 setopt auto_pushd
+setopt extendedglob
 setopt pushd_ignore_dups
 
 ## Aliases!
@@ -184,7 +181,7 @@ function rebuild() {
   # cd ~/nix-config || return
 
   if [[ $(uname) == Darwin ]]; then
-    sudo darwin-rebuild switch --flake .#mac "$@" |& nom --json
+    sudo darwin-rebuild switch --flake '.#mac' "$@" |& nom --json
   else
     echo "not running on darwin, edit zshrc to support"
   fi
@@ -263,6 +260,7 @@ _zc="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 # exists and 0 if not. So this means: only run compinit if nothing has
 # already run it. At home, nix-darwin's /etc/zshrc has usually done it already.
 if (( ! $+functions[compdef] )); then
+  zmodload -i zsh/complist # load this first
   autoload -Uz compinit   # load compinit lazily (-U no alias expansion, -z zsh-style)
 
   # true if the dump exists AND is more than a day old.
@@ -270,7 +268,7 @@ if (( ! $+functions[compdef] )); then
   if [[ -n $_zc/zcompdump(#qN.mh+24) ]]; then
     # Stale dump: full compinit. It scans fpath for new or changed completion
     # functions, runs its security check, and rewrites the dump file (-d).
-    compinit -d "$_zc/zcompdump"
+    compinit -d "$_zc/zcompdump" && touch "$_zc/zcompdump"
   else
     # Fresh dump (or none yet): compinit -C skips the scan and the security
     # check and just reads the cached dump. This is the fast path
@@ -278,16 +276,38 @@ if (( ! $+functions[compdef] )); then
     compinit -C -d "$_zc/zcompdump"
   fi
 fi
+# bashcompinit provides `complete`; nix-darwin's /etc/zshrc may have run it already
+if (( ! $+functions[complete] )); then
+  autoload -U +X bashcompinit && bashcompinit
+fi
 zstyle ':completion:*' menu select                   # arrow-key menu
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*'   # case-insensitive, partial words
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*' 'm:{a-z}={A-Z} r:|[._-]=* r:|=*'   # case-insensitive, partial words, both
 zstyle ':completion:*' group-name ''                 # group results by type
 zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$_zc/zcompcache"
 
+setopt complete_in_word
+setopt always_to_end
+
+expand-or-complete-with-dots() {
+  # use $COMPLETION_WAITING_DOTS either as toggle or as the sequence to show
+  COMPLETION_WAITING_DOTS="%F{red}…%f"
+  # turn off line wrapping and print prompt-expanded "dot" sequence
+  printf '\e[?7l%s\e[?7h' "${(%)COMPLETION_WAITING_DOTS}"
+  zle expand-or-complete
+  zle redisplay
+}
+zle -N expand-or-complete-with-dots
+# Set the function as the default tab completion widget
+bindkey -M emacs "^I" expand-or-complete-with-dots
+bindkey -M viins "^I" expand-or-complete-with-dots
+bindkey -M vicmd "^I" expand-or-complete-with-dots
+
 # zellij
-if (( $+commands[zellij] )); then
+# only if compinit didn't already find a _zellij on fpath
+if (( $+commands[zellij] && ! $+_comps[zellij] )); then
   _zellij_comp="$_zc/zellij_comp.zsh"
   _zellij_bin="${commands[zellij]:A}"
   # First line of the cache records which binary generated it. Don't use -nt:
