@@ -20,6 +20,8 @@ cursor-style-blink = false
 
 # Keyboard bindings (macOS Command key)
 keybind = cmd+t=new_window
+# Toggle between background-opacity and fully opaque
+keybind = cmd+shift+o=toggle_background_opacity
 keybind = global:alt+shift+t=new_window
 # keybind = alt+shift+t=new_window
 # use proper ESC[1;3D (left) and ESC[1;3C
