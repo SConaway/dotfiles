@@ -244,9 +244,16 @@
             local name="$1" src="$2"
             local alias="${externalManCacheDir}/$name-src"
             local conf="${externalManCacheDir}/$name.conf"
+            # A full rebuild of Homebrew's index takes ~30s, so only update
+            # it incrementally. That relies on timestamps, which can miss
+            # everything if the source is repointed at an older directory
+            # (xcode-select, maybe macOS updates), so the others still use
+            # --create; they're cheap.
+            local create=--create
+            if [ "$name" = homebrew ]; then create=; fi
             $DRY_RUN_CMD ln -sfn "$src" "$alias"
             printf 'MANDB_MAP %s %s\n' "$alias" "${externalManCacheDir}/$name" > "$conf"
-            $DRY_RUN_CMD ${config.programs.man.package}/bin/mandb -C "$conf" --no-straycats --create "$alias" >/dev/null
+            $DRY_RUN_CMD ${config.programs.man.package}/bin/mandb -C "$conf" -q --no-straycats $create "$alias" >/dev/null
           }
         ''
         + lib.concatStrings (
