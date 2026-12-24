@@ -267,6 +267,7 @@
       qbittorrent
       rclone
       spotdl
+      swipeaerospace
       utm
       uv
       wireshark
