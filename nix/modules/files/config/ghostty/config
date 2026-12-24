@@ -28,6 +28,7 @@ keybind = global:alt+shift+t=new_window
 # for Alt-left/right rather than ^[b and ^[f
 keybind = alt+left=unbind
 keybind = alt+right=unbind
+keybind = cmd+,=unbind
 
 command = /etc/profiles/per-user/steven/bin/zsh
 
