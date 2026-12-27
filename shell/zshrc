@@ -80,20 +80,20 @@ alias nd='nix develop -c zsh'
 alias nfu='nix flake update'
 
 # git
-alias gcl="git clone"
-alias gcl1="git clone --depth=1"
-alias glr="git pull --rebase"
 alias gc="git commit"
+alias gcl1="git clone --depth=1"
+alias gcl="git clone"
 alias gd="git diff"
 alias gf="git fetch"
 alias gff="git pull --ff-only"
 alias gg="lazygit"
 alias gl="git pull"
-alias glr="git pull --rebase"
 alias glg="git log"
 alias glog="git log --oneline"
+alias glr="git pull --rebase"
 alias gp="git push"
 alias gpf="git push --force-with-lease"
+alias grhh="git reset --hard"
 alias gst="git status"
 
 # ai
