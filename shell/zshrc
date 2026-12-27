@@ -94,6 +94,7 @@ alias glg="git log"
 alias glog="git log --oneline"
 alias gp="git push"
 alias gpf="git push --force-with-lease"
+alias gst="git status"
 
 # ai
 alias oc='opencode'
