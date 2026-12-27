@@ -24,7 +24,7 @@ After installing macOS:
 
 1. Name the account `steven`, and sign in to the App Store (for `homebrew.masApps`).
 2. `xcode-select --install`
-3. Restore `~/.ssh` (`chmod 600 ~/.ssh/id_ed25519`).
+3. Restore `~/.ssh`, and the `agenix` key to `~/.config/age/pq.txt` (`chmod 600` it).
 4. Install [Homebrew](https://brew.sh). nix-darwin doesn't install it, and only skips the casks if it's missing.
 5. Install Determinate Nix with its [macOS package](https://install.determinate.systems/determinate-pkg/stable/Universal).
 6. Clone this repo to `~/dotfiles`, then from `~/dotfiles/nix` run the first switch:
@@ -118,11 +118,12 @@ darwin-rebuild switch --flake .#mac  # or colmena apply
         nixos-install --flake /mnt/etc/nixos/config#<hostname>
         ```
     5.  Reboot.
-6.  **Deploy**:
+6.  **Secrets** (only if the host uses `agenix`): generate its key as described in `modules/agenix-pq.nix`, add the public half to `secrets/keys/` and `secrets/secrets.nix`, and re-encrypt.
+7.  **Deploy**:
     ```bash
     colmena apply --on <hostname>
     ```
-7.  **Troubleshooting**: If shell/home config isn't applying correctly, check the Home Manager service logs on the target:
+8.  **Troubleshooting**: If shell/home config isn't applying correctly, check the Home Manager service logs on the target:
     ```bash
     journalctl -u home-manager-steven.service --no-pager | tail -30
     ```

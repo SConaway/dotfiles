@@ -14,9 +14,9 @@
     inputs.agenix.darwinModules.default
   ];
 
-  # No sshd host keys on this personal machine; decrypt secrets with the
-  # same personal key already used as the "user" recipient in secrets.nix.
-  age.identityPaths = [ "/Users/steven/.ssh/id_ed25519" ];
+  # Decrypt secrets with the personal post-quantum key, the "user" recipient in
+  # secrets.nix.
+  age.identityPaths = [ "/Users/steven/.config/age/pq.txt" ];
 
   # requires `inputs.determinate.darwinModules.default` in flake.nix
   determinateNix.customSettings = {

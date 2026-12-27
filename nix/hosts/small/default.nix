@@ -13,6 +13,7 @@
     ../../modules/linux.nix
     ../../modules/attic-push-linux.nix
     inputs.agenix.nixosModules.default
+    ../../modules/agenix-pq.nix
   ];
 
   networking.hostName = "small";

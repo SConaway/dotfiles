@@ -11,6 +11,7 @@
     # ./qBittorrent-nox.nix
     ../../modules/linux.nix
     inputs.agenix.nixosModules.default
+    ../../modules/agenix-pq.nix
   ];
 
   networking.hostName = "qb";

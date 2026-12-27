@@ -14,6 +14,7 @@
     ../../modules/bootvine.nix
     ./sway.nix
     inputs.agenix.nixosModules.default
+    ../../modules/agenix-pq.nix
   ];
 
   networking.hostName = "nixpi5";
