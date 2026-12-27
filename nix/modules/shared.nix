@@ -46,6 +46,7 @@
     yarn
     zellij
     zsh
+    zsh-completions # extra completions zsh doesn't ship, e.g. for `go`
     (pkgs.callPackage "${inputs.agenix}/pkgs/agenix.nix" { })
     zsh-patina
   ];
