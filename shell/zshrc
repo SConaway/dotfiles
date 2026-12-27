@@ -306,21 +306,42 @@ bindkey -M emacs "^I" expand-or-complete-with-dots
 bindkey -M viins "^I" expand-or-complete-with-dots
 bindkey -M vicmd "^I" expand-or-complete-with-dots
 
-# zellij
-# only if compinit didn't already find a _zellij on fpath
-if (( $+commands[zellij] && ! $+_comps[zellij] )); then
-  _zellij_comp="$_zc/zellij_comp.zsh"
-  _zellij_bin="${commands[zellij]:A}"
-  # First line of the cache records which binary generated it. Don't use -nt:
-  # nix store files have a fixed mtime, so an upgrade would never look newer.
-  [[ -r $_zellij_comp ]] && IFS= read -r _zellij_hdr < "$_zellij_comp"
-  if [[ $_zellij_hdr != "# $_zellij_bin" ]]; then
-    _zellij_out="$(zellij setup --generate-completion zsh 2>/dev/null)" &&
-      print -r -- "# $_zellij_bin"$'\n'"$_zellij_out" |
-        sed -Ee 's/^(_(zellij) ).*/compdef \1\2/' >| "$_zellij_comp"
+# Completions that tools generate themselves, cached until the binary changes.
+# usage: _gencomp <command> <args that print its zsh completion>
+_gencomp() {
+  # only if compinit didn't already find a completion on fpath
+  (( $+commands[$1] && ! $+_comps[$1] )) || return 0
+  local comp="$_zc/${1}_comp.zsh" bin="${commands[$1]:A}" hdr out
+  # First line of the cache records which binary generated it. -nt alone isn't
+  # enough: nix store files have a fixed mtime, so an upgrade never looks newer.
+  [[ -r $comp ]] && IFS= read -r hdr < "$comp"
+  if [[ $hdr != "# $bin" || $bin -nt $comp ]]; then
+    out="$("$@" </dev/null 2>/dev/null)" &&
+      print -r -- "# $bin"$'\n'"$out" |
+        # zellij: ends by calling its completion function; register it instead.
+        # opencode: drop the "- set" blocks, which re-add the top-level flags
+        # after a subcommand and scramble the list.
+        sed -Ee 's/^(_(zellij) ).*/compdef \1\2/' \
+            -e '/^    -$/,/^    subcommands$/d' >| "$comp"
   fi
-  [[ -s $_zellij_comp ]] && . "$_zellij_comp"
-  unset _zellij_comp _zellij_bin _zellij_hdr _zellij_out
+  [[ -s $comp ]] && . "$comp"
+}
+_gencomp zellij setup --generate-completion zsh
+_gencomp glow completion zsh
+_gencomp leaf --auto-complete zsh:dump
+_gencomp opencode --completions zsh
+unfunction _gencomp
+
+# opencode's completion reports failure even when it added matches, so zsh
+# retries with each matcher-list entry and lists everything three times.
+if (( $+_comps[opencode] )); then
+  _opencode_fixed() {
+    local n=$compstate[nmatches]
+    $_opencode_comp "$@"
+    (( compstate[nmatches] > n ))
+  }
+  _opencode_comp=$_comps[opencode]
+  compdef _opencode_fixed opencode
 fi
 
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
