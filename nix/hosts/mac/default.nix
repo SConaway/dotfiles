@@ -81,6 +81,26 @@
   #   })
   # ];
 
+  # clang 23 rejects gitstatus's libgit2 fork, which breaks powerlevel10k.
+  # Drop once https://github.com/NixOS/nixpkgs/pull/609150 is in nixpkgs.
+  nixpkgs.overlays = [
+    (final: prev: {
+      gitstatus = prev.gitstatus.override {
+        # the libgit2 fork is private to gitstatus, so patch it on the way in
+        callPackage =
+          path: args:
+          (final.callPackage path args).overrideAttrs (old: {
+            env = (old.env or { }) // {
+              NIX_CFLAGS_COMPILE = toString [
+                (old.env.NIX_CFLAGS_COMPILE or "")
+                "-Wno-error=incompatible-pointer-types"
+              ];
+            };
+          });
+      };
+    })
+  ];
+
   # allow unfree packages
   # nixpkgs.config.allowUnfreePredicate =
   #   pkg:
