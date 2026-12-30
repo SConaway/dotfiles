@@ -2,7 +2,7 @@ export EDITOR="$(which nvim)"
 export PAGER="bat"
 export MANPAGER='nvim +Man!'
 # export ZSH="$HOME/.oh-my-zsh"
-export WORDCHARS="*?_-.[]~=/&;!#$%^(){}<>"
+export WORDCHARS="*?_-.[]~=&;!#$%^(){}<>"
 
 export path=("$HOME/.local/bin" "$HOME/.cargo/bin" $path)
 [[ -d "$HOME/.bun/bin" ]] && export path=("$HOME/.bun/bin" $path)
