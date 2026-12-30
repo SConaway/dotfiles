@@ -164,6 +164,7 @@
         "espressif/eim"
         # "mediosz/tap" # swipeaerospace
         "steipete/tap"
+        "stuible/tap"
       ];
   homebrew.brews = [
     "bear" # doesn't work from `nix`
@@ -209,6 +210,7 @@
     "slack"
     "spotify"
     "steam"
+    "stuible/tap/disbar" # hides the Protection Override menu bar indicator
     "surfshark"
     "syntax-highlight" # provides QuickLook extension for highlighting code files
     "tailscale-app"
